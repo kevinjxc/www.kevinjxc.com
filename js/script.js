@@ -92,10 +92,15 @@ function followFade(ms) {
     const nav = document.querySelector(".site-nav");
 
     // Mobile menu
-    const setMenu = (open) => {
+    let menuTimer;
+    const setMenu = (open, animate = true) => {
+        clearTimeout(menuTimer);
+        nav.classList.toggle("moving", animate); // fade only when a person opens or closes it, never when the window is resized
+        if (animate) menuTimer = setTimeout(() => nav.classList.remove("moving"), 400);
         btn.setAttribute("aria-expanded", String(open));
         nav.classList.toggle("open", open);
     };
+    window.matchMedia("(max-width: 760px)").addEventListener("change", () => setMenu(false, false));
     btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
@@ -141,15 +146,55 @@ function followFade(ms) {
         io.observe(el);
     });
 
-    // Press strip: slow auto-scroll; pauses only when you linger on it or scroll it sideways
+    // Press strip: its cards are copied from the Media page, so Media is the only place to edit them.
+    // The cards already in index.html are the fallback if Media can't be loaded.
     const vp = document.querySelector(".strip-viewport");
-    if (vp && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const copyFromMedia = async () => {
+        const res = await fetch("/media", { signal: AbortSignal.timeout(4000) });
+        if (!res.ok) return;
+        const page = new DOMParser().parseFromString(await res.text(), "text/html");
+        const shots = [...page.querySelectorAll(".shots .shot")];
+        if (shots.length < 3) return;
+        const card = (shot, copy) => { // the strip holds the set twice, so it can loop; the second set is hidden from screen readers
+            const a = document.createElement("a"), img = shot.querySelector("img").cloneNode(), name = document.createElement("span");
+            a.className = "strip-card"; a.href = shot.getAttribute("href"); a.target = "_blank"; a.rel = "noopener";
+            name.textContent = shot.querySelector(".cap span").textContent;
+            if (copy) { a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; img.alt = ""; }
+            a.append(img, name);
+            return a;
+        };
+        const fresh = [...shots.map((s) => card(s, false)), ...shots.map((s) => card(s, true))];
+        const key = (els) => els.map((el) => el.href + el.querySelector("img").getAttribute("src") + el.textContent.trim()).join("|");
+        const track = vp.querySelector(".strip-track");
+        if (key(fresh) !== key([...track.children])) track.replaceChildren(...fresh);
+    };
+    // Slow auto-scroll; pauses only when you linger on it or scroll it sideways
+    const runStrip = () => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        // A third copy of the set keeps very wide screens from reaching the end of the track
+        const count = vp.querySelectorAll(".strip-card:not([aria-hidden])").length;
+        vp.querySelector(".strip-track").append(...[...vp.querySelectorAll(".strip-card[aria-hidden]")].map((c) => c.cloneNode(true)));
         const cards = vp.querySelectorAll(".strip-card");
-        const half = () => cards[cards.length / 2].offsetLeft - cards[0].offsetLeft;
-        // Start mid-track so there is room to swipe back as well as forward; the two halves are identical
+        const half = () => cards[count].offsetLeft - cards[0].offsetLeft; // width of one full set
+        // Loop around the middle of the track so there is room to swipe back as well as forward; the copies are identical
         const lo = () => Math.max(0, (half() - vp.clientWidth) / 2);
-        vp.scrollLeft = lo();
+        const wrap = (x, h) => { const l = lo(); if (h > 0) { while (x >= l + h) x -= h; while (x < l) x += h; } return x; };
+        // Open with the card named in data-first (index.html) on the left, just clear of the faded edge
+        const inset = () => vp.clientWidth * 0.08;
+        const first = [...cards].find((c) => c.textContent.trim() === vp.dataset.first) || cards[0];
+        let size = half(), width = vp.clientWidth, edge = inset();
+        vp.scrollLeft = wrap(first.offsetLeft - cards[0].offsetLeft - edge, size);
         let pos = vp.scrollLeft, set = pos, last = performance.now(), hover = false, hold = 0, dwell = 0;
+        // Load both copies of every image before the strip is reached, so a jump between copies never shows an empty card
+        const near = new IntersectionObserver((es) => {
+            if (!es.some((e) => e.isIntersecting)) return;
+            near.disconnect();
+            vp.querySelectorAll("img").forEach((img) => { img.decoding = "sync"; img.loading = "eager"; });
+        }, { rootMargin: "1200px 0px" });
+        near.observe(vp);
+        // Hold still until the strip is on screen, so it opens on the first card
+        let seen = false;
+        new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }, { threshold: 0.4 }).observe(vp);
         const touch = () => { hold = performance.now() + 1200; };
         // Mouse: pause once the pointer lingers (not when merely passing over), and allow click-drag scrolling
         // Pause shortly after the mouse lands on the strip; leaving it or scrolling the page releases it
@@ -184,17 +229,23 @@ function followFade(ms) {
             // Any scroll we didn't cause (swipe, wheel, momentum, scrollbar) means the visitor is steering
             if (Math.abs(vp.scrollLeft - set) > 1.5) touch();
             const h = half();
+            // Window resized: keep the same card on the left
+            if (h !== size || vp.clientWidth !== width) {
+                if (size > 0) pos = vp.scrollLeft = wrap((vp.scrollLeft + edge) / size * h - inset(), h);
+                size = h; width = vp.clientWidth; edge = inset();
+            }
             // Keyboard focus pauses too, but a mouse click leaving focus on a card must not freeze it
             const kbd = vp.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
-            if (hover || kbd || now < hold || drag) pos = vp.scrollLeft;
+            if (hover || kbd || now < hold || drag || !seen) pos = vp.scrollLeft;
             else pos += dt * 0.04;
-            if (h > 0) { const l = lo(); while (pos >= l + h) pos -= h; while (pos < l) pos += h; }
+            pos = wrap(pos, h);
             if (Math.abs(vp.scrollLeft - pos) > 0.01) vp.scrollLeft = pos;
             set = vp.scrollLeft;
             requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
-    }
+    };
+    if (vp) copyFromMedia().catch(() => {}).then(runStrip);
 
     // Dark mode toggle (saved choice is applied early by a tiny inline script in each page's <head>)
     (() => {
