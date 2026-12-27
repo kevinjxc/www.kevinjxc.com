@@ -76,9 +76,9 @@ body::after {
 body::before {
     content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background: var(--blue); opacity: .075;
-    -webkit-mask: url(contours.svg) center / cover no-repeat, linear-gradient(to bottom, transparent 0, #000 7rem);
+    -webkit-mask: url(images/contours.svg) center / cover no-repeat, linear-gradient(to bottom, transparent 0, #000 7rem);
     -webkit-mask-composite: source-in;
-    mask: url(contours.svg) center / cover no-repeat, linear-gradient(to bottom, transparent 0, #000 7rem);
+    mask: url(images/contours.svg) center / cover no-repeat, linear-gradient(to bottom, transparent 0, #000 7rem);
     mask-composite: intersect;
 }
 html[data-theme="dark"] body::before { opacity: .09; }

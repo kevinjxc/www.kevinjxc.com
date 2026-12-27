@@ -287,7 +287,7 @@ function followFade(ms) {
         let first = null;
         form.querySelectorAll("input[required], textarea[required]").forEach((f) => { if (!check(f) && !first) first = f; });
         if (first) { first.focus(); return; }
-        const done = () => { form.reset(); show("Thanks for reaching out. Kevin will get back to you soon.", "is-ok"); };
+        const done = () => { form.reset(); show("Kevin will read your message and get back to you soon.", "is-ok"); };
         if (form.elements.website.value) { done(); return; } // spam trap: visitors never fill this in
 
         const body = new URLSearchParams();
