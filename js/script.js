@@ -179,8 +179,9 @@ function followFade(ms) {
         // Loop around the middle of the track so there is room to swipe back as well as forward; the copies are identical
         const lo = () => Math.max(0, (half() - vp.clientWidth) / 2);
         const wrap = (x, h) => { const l = lo(); if (h > 0) { while (x >= l + h) x -= h; while (x < l) x += h; } return x; };
-        // Open with the card named in data-first (index.html) on the left, just clear of the faded edge
-        const inset = () => vp.clientWidth * 0.08;
+        // Open with the card named in data-first (index.html) on the left, in line with the name in the header
+        const brand = document.querySelector(".brand");
+        const inset = () => (brand ? Math.max(0, brand.getBoundingClientRect().left) : 24);
         const first = [...cards].find((c) => c.textContent.trim() === vp.dataset.first) || cards[0];
         let size = half(), width = vp.clientWidth, edge = inset();
         vp.scrollLeft = wrap(first.offsetLeft - cards[0].offsetLeft - edge, size);
@@ -581,4 +582,35 @@ function followFade(ms) {
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run);
     window.addEventListener("load", run);
     window.addEventListener("resize", () => { if (window.innerWidth === width) return; clearTimeout(timer); timer = setTimeout(run, 80); });
+})();
+
+// Resizing the window reflows everything above the visible part of the page, which used to push it off screen and leave blank
+// background in its place. Remember what is in the middle of the screen and keep it there while the width changes.
+(function () {
+    const root = document.documentElement, main = document.querySelector("main");
+    if (!main) return;
+    let el = null, top = 0, width = window.innerWidth, until = 0;
+    const remember = () => {
+        if (performance.now() < until) return;
+        const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.45);
+        el = window.scrollY > 40 && hit && main.contains(hit) ? hit.closest(".strip-viewport, p, h1, h2, h3, h4, li, figure, img, a") || hit : null;
+        if (el) top = el.getBoundingClientRect().top;
+    };
+    const hold = () => {
+        if (!el || performance.now() > until) return;
+        const off = el.getBoundingClientRect().top - top;
+        if (Math.abs(off) > 1) window.scrollTo({ top: window.scrollY + off, behavior: "instant" });
+    };
+    let waiting = 0;
+    window.addEventListener("scroll", () => { clearTimeout(waiting); waiting = setTimeout(remember, 60); }, { passive: true });
+    window.addEventListener("resize", () => {
+        if (window.innerWidth === width) return; // phones change only the height while their toolbar hides
+        width = window.innerWidth;
+        root.classList.add("resized");
+        until = performance.now() + 500;
+        hold();
+        clearTimeout(waiting); waiting = setTimeout(remember, 560);
+    });
+    new ResizeObserver(hold).observe(main);
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => window.addEventListener(t, () => { until = 0; }, { passive: true }));
 })();
