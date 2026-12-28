@@ -63,14 +63,14 @@ body {
 
 img { max-width: 100%; height: auto; display: block; }
 
-/* Backdrop: soft glows + faint topographic contours. The outer box is exactly as tall as the page and cuts off anything beyond it; the layer
-   inside follows the screen but cannot leave that box. So on iPhones, where pinned layers stay with the screen while the page is pulled up,
-   nothing of it can ever show past the footer. */
+/* Backdrop: soft glows + faint topographic contours. The outer box is exactly as tall as the page and cuts off anything beyond it; the layers
+   inside follow the screen but cannot leave that box. So on iPhones, where pinned layers stay with the screen while the page is pulled up,
+   nothing of them can ever show past the footer. Keep them ::before/::after: with a real sticky element here, Safari stops drawing the page
+   at its search bar and leaves a flat strip behind it. */
 body { position: relative; }
 .backdrop { position: absolute; inset: 0; z-index: 0; background-color: var(--bg); display: grid; overflow: hidden; overflow: clip; pointer-events: none; }
-.backdrop > div { grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: 100vh; }
-.backdrop > div::before, .backdrop > div::after { position: absolute; inset: 0; }
-.backdrop > div::after {
+.backdrop::before, .backdrop::after { grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: 100vh; }
+.backdrop::after {
     content: "";
     background-image:
         radial-gradient(52rem 36rem at 92% -8%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
@@ -80,7 +80,7 @@ body { position: relative; }
     -webkit-mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
     mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
 }
-.backdrop > div::before {
+.backdrop::before {
     content: "";
     background: var(--blue); opacity: .075;
     -webkit-mask: url(../images/contours.svg) center / cover no-repeat, var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
@@ -88,7 +88,7 @@ body { position: relative; }
     mask: url(../images/contours.svg) center / cover no-repeat, var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
     mask-composite: intersect;
 }
-html[data-theme="dark"] .backdrop > div::before { opacity: .09; }
+html[data-theme="dark"] .backdrop::before { opacity: .09; }
 
 a { color: inherit; }
 ::selection { background: var(--gold); color: #14213a; }
@@ -517,10 +517,11 @@ html.theme-switching, html.theme-switching *, html.theme-switching *::before, ht
 html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation-duration: .5s; animation-timing-function: ease-in-out; }
 
 /* phones and tablets: Safari colours the strip above the navbar from the navbar's own background, so it needs a real one at all times,
-   or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar so no edge shows. */
+   or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar, and fades out
+   again before Safari's search bar at the bottom (the layer ends there, the page doesn't), so no edge shows. */
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
     .site-header { background-color: var(--bg); }
-    .backdrop { --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem); }
+    .backdrop { --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem, #000 calc(100% - 13rem), transparent); }
 }
 
 /* status board: Right Now */
