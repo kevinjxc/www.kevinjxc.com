@@ -14,8 +14,8 @@ function paintBrowserChrome() {
 }
 paintBrowserChrome();
 
-// Colour of the stretched area when the page is pulled past an end: page colour in the top half, footer colour in the bottom half.
-// (Safari fills that area with one flat colour taken from <html>, so the variable is switched as you scroll.)
+// Colour of the stretched area when the page is pulled past an end: footer colour within a screen of the end, page colour everywhere else.
+// (Safari fills that area with one flat colour taken from html/body, so it is switched as you scroll. Set on just those two: a variable here would restyle the whole page.)
 (function () {
     const root = document.documentElement;
     if (isMacSafari) {
@@ -27,11 +27,13 @@ paintBrowserChrome();
         document.body.appendChild(block);
         return;
     }
-    let last = "";
+    let last = false;
     const setEdge = () => {
-        const max = Math.max(1, root.scrollHeight - window.innerHeight);
-        const v = (window.scrollY / max) > 0.5 ? "var(--foot)" : "var(--bg)";
-        if (v !== last) { root.style.setProperty("--edge", v); last = v; }
+        const max = root.scrollHeight - window.innerHeight, left = max - window.scrollY;
+        const end = left < Math.min(window.innerHeight, max / 2);
+        if (end === last) return;
+        last = end;
+        [root, document.body].forEach((el) => { el.style.backgroundColor = end ? "var(--foot)" : ""; });
     };
     let ticking = false;
     const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; setEdge(); }); } };
@@ -40,27 +42,6 @@ paintBrowserChrome();
     window.addEventListener("load", setEdge);
     window.addEventListener("pageshow", setEdge);
     setEdge();
-})();
-
-// Fade the fixed backdrop out while the page is pulled past its bottom so only the footer's colour shows when the page is pulled past its end.
-(function () {
-    const root = document.documentElement;
-    let on = false, ticking = false;
-    const check = () => {
-        ticking = false;
-        const near = window.scrollY + window.innerHeight >= root.scrollHeight - 2; // at the very bottom (Chrome never reports the stretch past it, Safari does)
-        if (near !== on) { on = near; root.classList.toggle("at-end", near); }
-        // fade by distance, not by a timer: a fast swipe reaches the bottom before any timed fade could finish
-        const left = root.scrollHeight - (window.scrollY + window.innerHeight);
-        const t = Math.max(0, Math.min(1, left / Math.max(260, window.innerHeight * .45)));
-        root.style.setProperty("--bd", t.toFixed(3));
-    };
-    const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    window.addEventListener("load", check);
-    window.addEventListener("pageshow", check);
-    check();
 })();
 
 // Safari re-reads its top strip colour only when a pinned element is added or removed, so while colours fade, swap one tiny
@@ -76,7 +57,7 @@ function followFade(ms) {
         if (run !== followRun) return;
         if (now > end) { paintBrowserChrome(); return; }
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
+        if (meta) meta.content = getComputedStyle(document.documentElement, "::before").backgroundColor;
         dot = document.createElement("div");
         dot.setAttribute("aria-hidden", "true");
         dot.style.cssText = "position:fixed;left:0;top:50%;width:1px;height:1px;pointer-events:none";

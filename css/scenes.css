@@ -158,6 +158,9 @@ html[data-theme="dark"] .good { color: #86dfb2; background: #123d2b; } html[data
 .type { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; min-height: 14cqw; margin: 0 4.5cqw 6cqw; padding: 1.6cqw 1.8cqw 1.6cqw 4.4cqw; border: 1px solid var(--rule); border-radius: 7cqw; font-size: 6.2cqw; } .type i { flex: none; display: grid; place-items: center; width: 9.5cqw; height: 9.5cqw; border-radius: 50%; background: #0a7aff; } .type svg { width: 6cqw; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .fly { position: absolute; left: 0; top: 0; font: 600 .95rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #ffd367; text-shadow: 0 0 9px rgba(255, 211, 103, .75); pointer-events: none; opacity: 0; will-change: transform; }
 
+/* pressing a graphic on a phone never selects it, tints it, or opens the copy menu; swiping over it still scrolls the page */
+.stage { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
 /* Project Sidewalk: the whole city, drawn only by the corners people have marked */
 .city { position: relative; height: 31rem; }
 .city canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: opacity .3s; }

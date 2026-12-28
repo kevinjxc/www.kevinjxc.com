@@ -48,7 +48,7 @@ html[data-theme="dark"] {
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; overflow-x: clip; background-color: var(--edge, var(--bg)); }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; overflow-x: clip; background-color: var(--bg); }
 
 body {
     margin: 0;
@@ -63,23 +63,25 @@ body {
 
 img { max-width: 100%; height: auto; display: block; }
 
-/* Backdrop: soft glows + faint topographic contours */
+/* Backdrop: soft glows + faint topographic contours. Sticky, not fixed: it follows the screen but can never leave the page, so it is never
+   seen past the footer and needs no script. It takes up no room (its height is cancelled by the margin). */
+body::before, body::after { order: -1; flex: none; position: sticky; top: 0; height: 100vh; margin-bottom: -100vh; z-index: 0; pointer-events: none; }
 body::after {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    content: "";
     background-image:
         radial-gradient(52rem 36rem at 92% -8%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
         radial-gradient(46rem 40rem at -8% 55%, color-mix(in srgb, var(--sky) 85%, transparent), transparent 70%);
     background-repeat: no-repeat;
     /* fades to the plain page colour at the very top, so the area revealed above the page when pulled down matches it exactly */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7rem);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 7rem);
+    -webkit-mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
+    mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
 }
 body::before {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    content: "";
     background: var(--blue); opacity: .075;
-    -webkit-mask: url(../images/contours.svg) center / cover no-repeat, linear-gradient(to bottom, transparent 0, #000 7rem);
+    -webkit-mask: url(../images/contours.svg) center / cover no-repeat, var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
     -webkit-mask-composite: source-in;
-    mask: url(../images/contours.svg) center / cover no-repeat, linear-gradient(to bottom, transparent 0, #000 7rem);
+    mask: url(../images/contours.svg) center / cover no-repeat, var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
     mask-composite: intersect;
 }
 html[data-theme="dark"] body::before { opacity: .09; }
@@ -104,12 +106,11 @@ p { margin: 0 0 1.25rem; }
 
 /* ----------------------------------------------------------- header */
 .site-header {
-    position: sticky; top: 0; z-index: 100; padding-top: .85rem;
+    position: sticky; top: -.85rem; z-index: 100; padding-top: .85rem; /* the extra room scrolls away by itself, so the page never shifts */
     background: transparent; border-bottom: 1px solid transparent;
-    transition: border-color .25s, padding-top .25s, background-color .25s;
+    transition: border-color .25s, background-color .25s;
 }
 .site-header.scrolled {
-    padding-top: 0;
     background: var(--bg);
     border-color: var(--line);
 }
@@ -149,7 +150,7 @@ p { margin: 0 0 1.25rem; }
 @media (max-width: 760px) {
     .menu-btn { display: block; }
     .site-nav {
-        position: absolute; inset: 4.75rem 0 auto 0; background: var(--bg); border-bottom: 1px solid var(--line);
+        position: absolute; inset: 100% 0 auto 0; background: var(--bg); border-bottom: 1px solid var(--line);
         padding: .5rem 1.25rem 1.25rem; box-shadow: 0 20px 30px rgba(0, 30, 70, .08);
         opacity: 0; visibility: hidden; transform: translateY(-.5rem);
     }
@@ -453,6 +454,7 @@ main { flex: 1 0 auto; }
 @media print {
     .site-header, .site-footer, .cta, .menu-btn { display: none; }
     body { background: #fff; color: #000; }
+    html::before, body::before, body::after { display: none; }
 }
 
 /* original cover photos */
@@ -476,8 +478,7 @@ main { flex: 1 0 auto; }
 
 /* ---- lessons from upstreamprogram.org ----
    1. Pulling the page past its bottom shows the footer's colour, not the page colour. Safari fills that stretched area with ONE flat
-      colour taken from <html> (gradients are ignored), so script.js sets --edge to the footer colour while you are in the bottom half
-      of the page. The backdrop sits above the body colour and below the content so this never shows mid-page.
+      colour taken from html/body (gradients are ignored), so script.js switches it to the footer colour near the end of the page.
    2. Nothing may be wider than the screen: html and main clip sideways overflow so zooming out on a phone never reveals blank space.
    3. Safe-area insets keep content, the footer and the toggle clear of notches and the home bar. */
 :root { --foot: #0d3a7f; }
@@ -485,25 +486,39 @@ html[data-theme="dark"] { --foot: #102a4f; }
 main, .site-footer { position: relative; z-index: 1; }
 main { overflow-x: clip; }
 .foot { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+/* the light/dark button floats in the corner: the circles stop short of it on tablets, and sit above it on phones */
+@media (min-width: 481px) and (max-width: 1360px) { .foot { padding-right: 3rem; } }
+/* phones: smaller text and circles, so the two never touch. On the narrowest phones "All rights reserved." drops to its own line */
+@media (max-width: 480px) {
+    .foot { gap: 1.25rem; padding-block: 1.6rem calc(4.6rem + env(safe-area-inset-bottom)); font-size: .8rem; line-height: 1.6; }
+    .foot .rights { display: inline-block; }
+    .social { flex: none; gap: .5rem; }
+    .social a { position: relative; width: 2.15rem; height: 2.15rem; }
+    .social a::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* still easy to tap */
+    .social svg { width: 1.05rem; height: 1.05rem; }
+}
 html, body { overscroll-behavior-y: auto; }
+/* Safari takes that flat colour from <body> whenever <body> has one, so script.js colours html and body BOTH (same as upstreamprogram.org).
+   The page colour itself is painted by html::before: as tall as the page and no taller, under the backdrop, so the footer colour never shows mid-page. */
+html { position: relative; }
+html::before { content: ""; position: absolute; inset: 0; z-index: 0; background-color: var(--bg); pointer-events: none; }
 /* Safari on Mac keeps its top bar tied to the page colour, so the footer colour past the end comes from a block behind the page instead */
 .past-end { position: fixed; left: 0; right: 0; top: 50%; height: 200vh; z-index: -2; background-color: var(--foot); pointer-events: none; }
 /* theme switch: every colour fades together */
-html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+html.theme-switching, html.theme-switching::before, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
     transition: background-color .45s ease-in-out, background-image .45s ease-in-out, color .45s ease-in-out, border-color .45s ease-in-out, fill .45s ease-in-out, stroke .45s ease-in-out, box-shadow .45s ease-in-out !important;
 }
-@media (prefers-reduced-motion: reduce) { html.theme-switching, html.theme-switching * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html.theme-switching, html.theme-switching::before, html.theme-switching * { transition: none !important; } }
 
 /* switching light/dark on larger screens: a slow whole-page crossfade */
 html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation-duration: .5s; animation-timing-function: ease-in-out; }
 
-/* near the very bottom the fixed backdrop (light-blue and gold glows, contour lines) fades out, so the stretched area you see when pulling
-   the footer up is the footer's solid colour and nothing lighter */
-/* the fixed glow fades out smoothly over the last stretch of the page (--bd runs 1 to 0 as you approach the bottom, set by script.js),
-   so by the time you reach the end, and bounce past it, only the footer colour is left */
-body::after { opacity: var(--bd, 1); }
-body::before { opacity: calc(.075 * var(--bd, 1)); }
-html[data-theme="dark"] body::before { opacity: calc(.09 * var(--bd, 1)); }
+/* phones and tablets: Safari colours the strip above the navbar from the navbar's own background, so it needs a real one at all times,
+   or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar so no edge shows. */
+@media (max-width: 860px), (hover: none) and (pointer: coarse) {
+    .site-header { background-color: var(--bg); }
+    body::before, body::after { --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem); }
+}
 
 /* status board: Right Now */
 
