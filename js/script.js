@@ -378,6 +378,7 @@ function followFade(ms) {
             const n = slides.length;
             function go(i) {
                 const prev = current;
+                if (i !== current) show.classList.add("ready"); // clicked before the rest had loaded
                 current = (i + n) % n;
                 if (!reduce && prev !== current && (prev + 1) % n === current) {
                     const out = slides[prev]; // the top card is dealt off to the side, then slips behind the deck
@@ -402,6 +403,9 @@ function followFade(ms) {
             slides[0].parentNode.addEventListener("click", e => { if (e.target.closest("button")) return; go(current + 1); restart(); });
             go(0);
             restart();
+            // show the photos behind the front one only once all of them can be drawn at once (a photo that fails to load doesn't hold up the rest)
+            const drawn = (img) => { img.loading = "eager"; return img.decode().catch(() => {}); };
+            drawn(slides[0]).then(() => Promise.all(slides.slice(1).map(drawn))).then(() => show.classList.add("ready"));
         }
     }
 })();

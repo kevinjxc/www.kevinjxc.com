@@ -517,11 +517,20 @@ html.theme-switching, html.theme-switching *, html.theme-switching *::before, ht
 html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation-duration: .5s; animation-timing-function: ease-in-out; }
 
 /* phones and tablets: Safari colours the strip above the navbar from the navbar's own background, so it needs a real one at all times,
-   or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar, and fades out
-   again before Safari's search bar at the bottom (the layer ends there, the page doesn't), so no edge shows. */
+   or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar so no edge shows. */
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
     .site-header { background-color: var(--bg); }
-    .backdrop { --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem, #000 calc(100% - 13rem), transparent); }
+    /* nothing here is pinned to the screen except the navbar and the small round button (same as upstreamprogram.org): the glows are painted
+       on the page itself, one gold and one blue every 90rem, and the contour lines stay on the first screen */
+    .backdrop {
+        --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem, #000 calc(100% - 13rem), transparent);
+        background-image:
+            radial-gradient(44rem 28rem at 92% 25rem, color-mix(in srgb, var(--gold) 11%, transparent), transparent 70%),
+            radial-gradient(46rem 34rem at -8% 63rem, color-mix(in srgb, var(--sky) 85%, transparent), transparent 70%);
+        background-size: 100% 90rem; background-repeat: repeat-y;
+    }
+    .backdrop::before { position: relative; }
+    .backdrop::after { display: none; }
 }
 
 /* status board: Right Now */
@@ -633,6 +642,9 @@ html[data-theme="dark"] .form-status.is-error, html[data-theme="dark"] .field .r
 .bio-photo img[data-pos="3"] { opacity: 1; z-index: 3; transform: translate(-2.3%, -6.8%) rotate(-5.2deg) scale(.9); }
 .bio-photo img[data-pos="4"] { opacity: 1; z-index: 2; transform: translate(4.7%, -8.3%) rotate(5.4deg) scale(.865); }
 .bio-photo img:not([data-pos="0"]):not([data-pos="1"]):not([data-pos="2"]):not([data-pos="3"]):not([data-pos="4"]) { opacity: 0; z-index: 1; transform: translate(0, -12%) rotate(0deg) scale(.8); }
+/* the front photo is solid from the start; the ones behind it wait until every photo is loaded, then fade in together (.ready, script.js),
+   so they never flash before or through the front one */
+.bio-photo:not(.ready) img:not([data-pos="0"]) { opacity: 0; }
 .bio-photo img.fling { animation: bio-fling .95s cubic-bezier(.3,.7,.3,1) forwards; }
 @keyframes bio-fling {
     0% { z-index: 6; transform: none; opacity: 1; }
