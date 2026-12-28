@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Experience | Kevin Chen</title>
-    <meta name="description" content="Kevin Chen&#x27;s experience page is under construction.">
+    <meta name="description" content="Kevin Chen&#x27;s experience across industry at Amazon, research at the University of Washington and Project Sidewalk, and public service as executive director of UpSTREAM.">
     <meta name="theme-color" content="#faf8f4">
     <script>try{if(localStorage.getItem("theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name="theme-color"]').content="#0b1424"}}catch(e){}</script>
     <link rel="canonical" href="https://www.kevinjxc.com/experience">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Kevin Chen">
     <meta property="og:title" content="Experience | Kevin Chen">
-    <meta property="og:description" content="Kevin Chen&#x27;s experience page is under construction.">
+    <meta property="og:description" content="Kevin Chen&#x27;s experience across industry at Amazon, research at the University of Washington and Project Sidewalk, and public service as executive director of UpSTREAM.">
     <meta property="og:url" content="https://www.kevinjxc.com/experience">
     <meta property="og:image" content="https://www.kevinjxc.com/images/headshot.webp">
     <meta name="twitter:card" content="summary_large_image">
@@ -20,6 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..600,0..100&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=dm497">
+    <link rel="stylesheet" href="css/scenes.css?v=dm497">
     <script>document.documentElement.classList.add("js")</script>
     <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -42,10 +43,159 @@
     </header>
     <main id="main">
 
-        <section class="wrap error-page">
-            <h1>Under Construction</h1>
-            <p class="lede">Kevin is still working on this page. Please check back soon.</p>
-            <div class="btn-row"><a class="btn primary" href="/about">About Kevin</a></div>
+        <section class="wrap page-head">
+            <h1>For People, Not Users</h1>
+            <p class="lede">Where Kevin has worked, and who he has learned from.</p>
+        </section>
+
+        <!-- The styles are in css/scenes.css and the motion is in js/scenes.js. -->
+        <section class="wrap scene flip">
+            <div class="stage desk" data-scene="desk" role="img" aria-label="A customer asks how their mug is coming along. Looking up the order brings every step onto one page, the missing text is found, and the mug is back on track to arrive on time.">
+                <div class="win" aria-hidden="true">
+                    <div class="win-bar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="win-q">Order 53846</span></div>
+                    <div class="win-item"><span class="thing"><svg viewBox="0 0 24 24"><path d="M4.500 8.500h11.500v8a3.500 3.500 0 0 1-3.500 3.500H8a3.500 3.500 0 0 1-3.500-3.500zM16 10.500h1.700a2.800 2.800 0 0 1 0 5.600H16M8 5.600c0-1 .9-1.100.9-2.100M11.700 5.600c0-1 .9-1.100.9-2.100"/></svg></span><p><b>Mug With Custom Text</b><small>Due Wednesday</small></p><span class="good">On Time</span></div>
+                    <ol class="trace">
+                        <li class="ok"><i></i><b>Order Placed</b><small>Store</small><time>Mon 9:02 AM</time></li>
+                        <li class="ok"><i></i><b>Details Confirmed</b><small>Store</small><time>Mon 9:04 AM</time></li>
+                        <li class="ok"><i></i><b>Sent to Shop</b><small>Shop</small><time>Mon 9:05 AM</time></li>
+                        <li class="found"><i></i><b><span class="hl">Missing Text Found</span></b><small>Shop</small><time>Tue 4:41 PM</time></li>
+                        <li class="ok"><i></i><b>Back on Track</b><small>Shop</small><time>Tue 4:45 PM</time></li>
+                    </ol>
+                </div>
+                <p class="ask" aria-hidden="true"><small>Customer, Tuesday 4:40 PM</small>Hi, how&rsquo;s my mug coming along? It&rsquo;s a gift for my best&nbsp;friend!</p>
+            </div>
+            <div>
+                <h2>For a Team Getting Orders Back on Track</h2>
+                <p class="job">Amazon Custom</p>
+                <p class="role">SDE Intern&nbsp;&middot; 2026</p>
+                <p class="say">When a custom order stalls, the clues can sit in several different systems. Kevin built a <mark>centralized diagnostic platform</mark> that puts them on one page, cutting the time it takes to investigate an order by 87%.</p>
+                <div class="did"><div class="cols"><div><h3>Unified</h3><p>Order data in one <span class="nb">full-stack</span> dashboard.</p></div><div><h3>Sped Up</h3><p>Lookups with parallel backend calls.</p></div><div><h3>Secured</h3><p>Cross-region data with private routing.</p></div></div></div>
+                <a class="link" href="https://www.amazon.com/custom" target="_blank" rel="noopener">Browse Amazon Custom <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <section class="wrap scene">
+            <figure class="stage ridge" data-scene="ridge" role="img" aria-label="Two versions of a button, tried in five countries. As visitors arrive, a wide, uncertain curve for each country sharpens into a peak. Version B does better in some countries, version A in others, and Italy is too close to call.">
+                <div class="ridge-top" aria-hidden="true"><p><small>Version A</small><span class="buy">Add to Cart</span></p><p><small>Version B</small><span class="buy b">Add to Cart</span></p></div>
+                <div class="ridge-plot" aria-hidden="true">
+                    <ul><li><b><span class="hl">United States</span></b><small lang="en">Add to Cart</small></li><li><b><span class="hl">France</span></b><small lang="fr">Ajouter au panier</small></li><li><b><span class="hl">Mexico</span></b><small lang="es">Agregar al carrito</small></li><li><b><span class="hl">Italy</span></b><small lang="it">Aggiungi al carrello</small></li><li><b><span class="hl">Japan</span></b><small lang="ja">カートに入れる</small></li></ul>
+                    <canvas></canvas>
+                </div>
+                <div class="ridge-axis" aria-hidden="true"><span>&larr; A Does Better</span><span>B Does Better &rarr;</span></div>
+            </figure>
+            <div>
+                <h2>For a Team Testing Ideas Around the World</h2>
+                <p class="job">Amazon Stores</p>
+                <p class="role">SDE Intern&nbsp;&middot; 2025</p>
+                <p class="say">Running an experiment in many marketplaces can mean repeating the same setup. Kevin built <mark>regional experimentation tooling</mark> that takes over that part, cutting the time it takes to create one by 59%.</p>
+                <div class="did"><div class="cols"><div><h3>Replicated</h3><p>Experiment metadata across regions.</p></div><div><h3>Validated</h3><p>Experiment settings using React.js.</p></div><div><h3>Shipped</h3><p>Tested TypeScript code through CI/CD.</p></div></div></div>
+                <a class="link" href="https://www.amazon.com/" target="_blank" rel="noopener">Shop Amazon.com <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <!-- the navy stretch: three scenes that share one dark background -->
+        <div class="night">
+        <section class="wrap scene flip">
+            <figure class="stage school">
+                <div class="shark" data-scene="shark" data-src="data/upstream-students.bin?v=8" role="img" aria-label="The UpSTREAM Program logo. Its shark is made of 1,500 dots, one for each student, who arrive one by one, then by the hundreds. Up close, every dot is a person."><img src="data/upstream-lettering.webp?v=3" alt="" width="1000" height="1000"><canvas class="halo" aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas></div>
+                <figcaption><b>1,500+</b> Students Reached, One Dot for Each</figcaption>
+            </figure>
+            <div>
+                <h2>For a Future Engineer Who Doesn&rsquo;t Know It Yet</h2>
+                <p class="job">UpSTREAM Program</p>
+                <p class="role">Co-Founder &amp; Executive Director&nbsp;&middot; <span class="nb">2020&ndash;Present</span></p>
+                <p class="say">Robotics kits and coding camps can cost more than a family can spend. Kevin co-founded UpSTREAM, a <mark>free STEM education program</mark>, and as executive director leads its 100+ volunteers who have reached 1,500+ students.</p>
+                <div class="did"><div class="cols"><div><h3>Created</h3><p>Lessons from basics to advanced topics.</p></div><div><h3>Mentored</h3><p>Volunteers as they built the website.</p></div><div><h3>Analyzed</h3><p>Website data to plan what comes next.</p></div></div></div>
+                <a class="link" href="https://www.upstreamprogram.org/" target="_blank" rel="noopener">Learn With UpSTREAM <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <section class="wrap scene">
+            <figure class="stage walk">
+                <div class="city" data-scene="city" data-src="data/sidewalk-city.bin?v=1" data-names="data/sidewalk-neighborhoods.json?v=1" role="img" aria-label="A map of Seattle made of the street corners where people have marked a curb ramp, or a spot that could use one."><canvas class="halo" aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas class="pick" aria-hidden="true"></canvas><div class="places" aria-hidden="true"></div></div>
+                <figcaption><p><span class="key"></span>Has a Curb Ramp <span class="key miss"></span>Could Use One</p><p class="fact"></p></figcaption>
+            </figure>
+            <div>
+                <h2>For Every Neighbor Getting Around Town</h2>
+                <p class="job">Project Sidewalk</p>
+                <p class="role">SWE Intern&nbsp;&middot; <span class="nb">2023&ndash;24</span></p>
+                <p class="say">Volunteers mark curb ramps, missing ramps, and other obstacles in street imagery, and <mark>Project Sidewalk</mark> turns those marks into open maps of where people can and can&rsquo;t get&nbsp;around. Kevin worked on the data behind them.</p>
+                <div class="did"><div class="cols"><div><h3>Reworked</h3><p>GeoJSON attributes for researchers.</p></div><div><h3>Refactored</h3><p>Java and Scala data processing code.</p></div><div><h3>Led</h3><p>Internationalization for new cities.</p></div></div></div>
+                <a class="link" href="https://sidewalk-sea.cs.washington.edu/" target="_blank" rel="noopener">Explore Project Sidewalk <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <section class="wrap scene flip">
+            <figure class="stage chat" data-scene="chat" role="img" aria-label="Two phones. A text, yeah save me a seat, leaves one phone, turns into scrambled code on the way, and turns back into words on the other phone.">
+                <div class="phones" aria-hidden="true">
+                    <div class="phone"><div class="screen"><div class="sys"><span>3:52</span><em><svg viewBox="0 0 20 14"><path d="M2 13v-3M7 13V7.500M12 13V4.500M17 13V1.500" stroke-width="3"/></svg><svg viewBox="0 0 20 14"><path d="M1.500 5a12 12 0 0 1 17 0M5 8.700a7 7 0 0 1 10 0M9.900 12.200h.2" stroke-width="2.400"/></svg><i></i></em></div><div class="who"><i>K</i><b>Kat</b></div><div class="log"><p class="in">did you finish the chem lab</p><p class="out">almost lol</p><p class="out">you?</p><p class="in">not even close</p><p class="in">library after school?</p><p class="out new">yeah save me a seat</p></div><div class="type"><span></span><i><svg viewBox="0 0 24 24"><path d="M12 19V6m-6 6 6-6 6 6"/></svg></i></div></div></div>
+                    <div class="phone"><div class="screen"><div class="sys"><span>3:52</span><em><svg viewBox="0 0 20 14"><path d="M2 13v-3M7 13V7.500M12 13V4.500M17 13V1.500" stroke-width="3"/></svg><svg viewBox="0 0 20 14"><path d="M1.500 5a12 12 0 0 1 17 0M5 8.700a7 7 0 0 1 10 0M9.900 12.200h.2" stroke-width="2.400"/></svg><i></i></em></div><div class="who"><i>S</i><b>Shirley</b></div><div class="log"><p class="out">did you finish the chem lab</p><p class="in">almost lol</p><p class="in">you?</p><p class="out">not even close</p><p class="out">library after school?</p><p class="in new">yeah save me a seat</p></div><div class="type"><span></span><i><svg viewBox="0 0 24 24"><path d="M12 19V6m-6 6 6-6 6 6"/></svg></i></div></div></div>
+                </div>
+            </figure>
+            <div>
+                <h2>For a Teenager Navigating the Digital Age</h2>
+                <p class="job">University of Washington</p>
+                <p class="role">Research Assistant&nbsp;&middot; <span class="nb">2022&ndash;24</span></p>
+                <p class="say">Teenagers can use an app every day without learning what happens behind it. Kevin developed a <mark>social computing curriculum</mark> with the Social Futures Lab to change that, reaching 1,400+ students in Seattle.</p>
+                <div class="did"><div class="cols"><div><h3>Developed</h3><p>Lessons on encryption and AI bias.</p></div><div><h3>Partnered</h3><p>With Seattle Public Schools to teach it.</p></div><div><h3>Co-Authored</h3><p>The paper, for ACM SIGCSE TS 2024.</p></div></div></div>
+                <a class="link" href="https://social.cs.washington.edu/sfl-curriculum/" target="_blank" rel="noopener">Read the Curriculum <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <section class="wrap scene">
+            <div class="stage due" data-scene="due" role="img" aria-label="Deadlines scattered across five places gather into one list. A text arrives saying Project 2 is due tomorrow, and it is turned in early."><div class="due-in" aria-hidden="true"><div class="slip" style="--n:0;--x:31cqw;--y:50cqw;--r:-7deg"><div><b>Project 2</b><small>Class Forum</small></div><div class="by"><span class="tonight">Due Tomorrow</span><span class="done">Turned In, 9:42 PM</span></div></div><div class="slip" style="--n:1;--x:-1cqw;--y:5cqw;--r:-5deg"><div><b>Lab 7</b><small>Course Website</small></div><div class="by"><span>Due Wednesday</span></div></div><div class="slip" style="--n:2;--x:32cqw;--y:19cqw;--r:6deg"><div><b>Reading 5</b><small>Syllabus</small></div><div class="by"><span>Due Thursday</span></div></div><div class="slip" style="--n:3;--x:1cqw;--y:35cqw;--r:3deg"><div><b>Homework 4</b><small>Announcement</small></div><div class="by"><span>Due Friday</span></div></div><div class="slip" style="--n:4;--x:5cqw;--y:68cqw;--r:4deg"><div><b>Quiz 3</b><small>Gradebook</small></div><div class="by"><span>Due Monday</span></div></div><div class="ping"><b>AutoRemind, 9:00 AM</b><span>Project 2 is due tomorrow.<br>You&rsquo;ve got this!</span></div><svg class="tick" viewBox="0 0 100 80"><path pathLength="100" d="M12 44 38 68 90 12"/></svg></div></div>
+            <div>
+                <h2>For a Student Staying on Top of Every Class</h2>
+                <p class="job">AutoRemind</p>
+                <p class="role">Undergraduate Student Researcher&nbsp;&middot; <span class="nb">2026&ndash;Present</span></p>
+                <p class="say">AutoRemind has sent deadline reminders to <mark>1,500+ Berkeley students</mark> by email, text, or Discord. With the ACE Lab, Kevin is expanding it beyond Berkeley by building the tools that let instructors set up their own courses.</p>
+                <div class="did"><div class="cols"><div><h3>Built</h3><p>A dashboard to create and publish courses.</p></div><div><h3>Automated</h3><p>Assignment imports from Gradescope.</p></div><div><h3>Implemented</h3><p>LLM extraction from course websites.</p></div></div></div>
+                <a class="link" href="https://autoremind.eecs.berkeley.edu/" target="_blank" rel="noopener">Try AutoRemind <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+        </div>
+
+        <section class="wrap scene flip">
+            <div class="stage poll" data-scene="poll" role="img" aria-label="A deliberative poll. Twenty-four students answer a question, talk in small groups with a moderator, question a panel of experts, and answer the same question again. Most of them end up closer to support.">
+                <ol class="poll-steps" aria-hidden="true"><li><span class="hl">Poll</span></li><li><span class="hl">Small Groups</span></li><li><span class="hl">Experts</span></li><li><span class="hl">Poll Again</span></li></ol>
+                <svg viewBox="0 0 440 346" aria-hidden="true"></svg>
+            </div>
+            <div>
+                <h2>For the Leaders Making Tomorrow&rsquo;s Hard Choices</h2>
+                <p class="job">Sense &amp; Sensibility &amp; Science</p>
+                <p class="role">Teaching Assistant&nbsp;&middot; <span class="nb">2027&ndash;Present</span></p>
+                <p class="say">This Berkeley course teaches <mark>scientific reasoning</mark>, the tools scientists use to weigh evidence before making a decision. Kevin took it in Spring 2026, then joined the teaching team to guide new students through it.</p>
+                <div class="did"><div class="cols"><div><h3>Taught</h3><p>Full course sections and smaller office hours.</p></div><div><h3>Graded</h3><p>Papers and projects, with written feedback.</p></div><div><h3>Shaped</h3><p>Assignments and rubrics with faculty.</p></div></div></div>
+                <a class="link" href="https://sensibility.berkeley.edu/" target="_blank" rel="noopener">See the Course <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <section class="wrap scene">
+            <div class="stage essay" data-scene="essay">
+                <div class="essay-page">
+                    <p class="essay-h">Scholarship Essay, First Draft</p>
+                    <p class="essay-t"><s>Ever since I was little, I have dreamed of going to college.</s> <span class="hl">I was eleven the first time I translated a lease for my parents.</span> I had to look up half the words, and then I had to explain&nbsp;them.</p>
+                    <p class="essay-n">Open with this line.</p>
+                </div>
+            </div>
+            <div>
+                <h2>For the First in the Family to Go to College</h2>
+                <p class="job">Multiple Organizations</p>
+                <p class="role">Mentor&nbsp;&middot; <span class="nb">2025&ndash;Present</span></p>
+                <p class="say">As a Gates Scholar and two-time Amazon intern, Kevin has seen scholarships, internships, and research from the inside. Now, he pays it forward by mentoring <mark>first-generation college students</mark> in both programs and beyond.</p>
+                <div class="did"><div class="cols"><div><h3>Edited</h3><p>Scholarship essays, from first draft to final.</p></div><div><h3>Coached</h3><p>Future interns before their first day at Amazon.</p></div><div><h3>Demystified</h3><p>Financial aid, research, and recruiting.</p></div></div></div>
+                <a class="link" href="https://www.thegatesscholarship.org/" target="_blank" rel="noopener">Discover The Gates Scholarship <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        </section>
+
+        <section class="wrap cta reveal" id="contact">
+            <p class="eyebrow">Get in Touch</p>
+            <h2>Chat With Kevin</h2>
+            <p class="lede">Whether it&rsquo;s an internship, a research idea, or something worth building together, Kevin would love to hear from you.</p>
+            <div class="btn-row">
+                <a class="btn primary" href="mailto:kevinjxc@berkeley.edu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm0 1.5V8l8 5 8-5v-.5M4 17l5.5-5.5M20 17l-5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Send an Email</a>
+                <a class="btn gold" href="https://www.linkedin.com/in/kevinjxc/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>Connect on LinkedIn</a>
+            </div>
         </section>
     </main>
     <footer class="site-footer">
@@ -59,5 +209,6 @@
     </footer>
     <button class="theme-toggle" type="button" aria-label="Switch to Dark Mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <script src="js/script.js?v=dm497"></script>
+    <script src="js/scenes.js?v=dm497"></script>
 </body>
 </html>
