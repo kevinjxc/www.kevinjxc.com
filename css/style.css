@@ -63,10 +63,14 @@ body {
 
 img { max-width: 100%; height: auto; display: block; }
 
-/* Backdrop: soft glows + faint topographic contours. Sticky, not fixed: it follows the screen but can never leave the page, so it is never
-   seen past the footer and needs no script. It takes up no room (its height is cancelled by the margin). */
-body::before, body::after { order: -1; flex: none; position: sticky; top: 0; height: 100vh; margin-bottom: -100vh; z-index: 0; pointer-events: none; }
-body::after {
+/* Backdrop: soft glows + faint topographic contours. The outer box is exactly as tall as the page and cuts off anything beyond it; the layer
+   inside follows the screen but cannot leave that box. So on iPhones, where pinned layers stay with the screen while the page is pulled up,
+   nothing of it can ever show past the footer. */
+body { position: relative; }
+.backdrop { position: absolute; inset: 0; z-index: 0; background-color: var(--bg); display: grid; overflow: hidden; overflow: clip; pointer-events: none; }
+.backdrop > div { grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: 100vh; }
+.backdrop > div::before, .backdrop > div::after { position: absolute; inset: 0; }
+.backdrop > div::after {
     content: "";
     background-image:
         radial-gradient(52rem 36rem at 92% -8%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
@@ -76,7 +80,7 @@ body::after {
     -webkit-mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
     mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
 }
-body::before {
+.backdrop > div::before {
     content: "";
     background: var(--blue); opacity: .075;
     -webkit-mask: url(../images/contours.svg) center / cover no-repeat, var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
@@ -84,7 +88,7 @@ body::before {
     mask: url(../images/contours.svg) center / cover no-repeat, var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
     mask-composite: intersect;
 }
-html[data-theme="dark"] body::before { opacity: .09; }
+html[data-theme="dark"] .backdrop > div::before { opacity: .09; }
 
 a { color: inherit; }
 ::selection { background: var(--gold); color: #14213a; }
@@ -412,20 +416,23 @@ html[data-theme="dark"] h1 em { color: #6aa8ea; }
 :root { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 .theme-toggle {
-    position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 90;
+    position: fixed; right: calc(1rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 90;
     display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
     color: var(--blue); background: var(--surface); border: 1px solid var(--card-line); border-radius: 50%;
     box-shadow: 0 8px 22px -8px rgba(0, 50, 98, .35);
-    cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, opacity .2s ease, visibility .2s;
 }
+/* once the footer is on screen, its own light/dark circle takes over and the floating one steps aside */
+.theme-toggle.docked { opacity: 0; visibility: hidden; }
 .theme-toggle:hover { transform: scale(1.08); border-color: var(--gold); box-shadow: 0 0 16px 2px rgba(253, 181, 21, .55); }
 html[data-theme="dark"] .theme-toggle:hover { box-shadow: 0 0 14px 2px rgba(217, 162, 39, .4); }
 html[data-theme="dark"] .btn.gold { box-shadow: 0 5px 13px rgba(217, 162, 39, .17); }
 .theme-toggle:active { transform: scale(.95); transition-duration: .08s; }
-.theme-toggle svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .i-sun { display: none; }
-html[data-theme="dark"] .theme-toggle .i-sun { display: block; }
-html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+.theme-toggle svg { width: 1.3rem; height: 1.3rem; }
+.theme-toggle svg, .social .theme-dock svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.theme-toggle, .theme-dock) .i-sun { display: none; }
+html[data-theme="dark"] :is(.theme-toggle, .theme-dock) .i-sun { display: block; }
+html[data-theme="dark"] :is(.theme-toggle, .theme-dock) .i-moon { display: none; }
 html[data-theme="dark"] .theme-toggle { color: var(--gold); box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .7); }
 @media print { .theme-toggle { display: none; } }
 
@@ -436,8 +443,8 @@ main { flex: 1 0 auto; }
 .foot { display: flex; justify-content: space-between; align-items: center; padding-block: 2rem; font-size: .92rem; }
 .foot p { margin: 0; }
 .social { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 0; }
-.social a { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: #003262; background: var(--gold); border: 1px solid var(--gold); transition: transform .2s, background .2s, border-color .2s; }
-.social a:hover { transform: translateY(-2px); background: #fff; border-color: #fff; }
+:is(.social a, .theme-dock) { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; cursor: pointer; border-radius: 50%; color: #003262; background: var(--gold); border: 1px solid var(--gold); transition: transform .2s, background .2s, border-color .2s; }
+:is(.social a, .theme-dock):hover { transform: translateY(-2px); background: #fff; border-color: #fff; }
 .social svg { width: 1.25rem; height: 1.25rem; }
 
 /* ----------------------------------------------------------- motion */
@@ -454,7 +461,7 @@ main { flex: 1 0 auto; }
 @media print {
     .site-header, .site-footer, .cta, .menu-btn { display: none; }
     body { background: #fff; color: #000; }
-    html::before, body::before, body::after { display: none; }
+    .backdrop { display: none; }
 }
 
 /* original cover photos */
@@ -486,29 +493,25 @@ html[data-theme="dark"] { --foot: #102a4f; }
 main, .site-footer { position: relative; z-index: 1; }
 main { overflow-x: clip; }
 .foot { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
-/* the light/dark button floats in the corner: the circles stop short of it on tablets, and sit above it on phones */
-@media (min-width: 481px) and (max-width: 1360px) { .foot { padding-right: 3rem; } }
-/* phones: smaller text and circles, so the two never touch. On the narrowest phones "All rights reserved." drops to its own line */
+/* phones: smaller text and circles, so the two never touch. Where one line would be too tight, "All rights reserved." drops to its own */
 @media (max-width: 480px) {
-    .foot { gap: 1.25rem; padding-block: 1.6rem calc(4.6rem + env(safe-area-inset-bottom)); font-size: .8rem; line-height: 1.6; }
+    .foot { gap: 1.25rem; font-size: .8rem; line-height: 1.6; }
     .foot .rights { display: inline-block; }
     .social { flex: none; gap: .5rem; }
-    .social a { position: relative; width: 2.15rem; height: 2.15rem; }
-    .social a::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* still easy to tap */
+    :is(.social a, .theme-dock) { position: relative; width: 2.15rem; height: 2.15rem; }
+    :is(.social a, .theme-dock)::after { content: ""; position: absolute; inset: -.3rem -.25rem; } /* still easy to tap */
     .social svg { width: 1.05rem; height: 1.05rem; }
 }
 html, body { overscroll-behavior-y: auto; }
 /* Safari takes that flat colour from <body> whenever <body> has one, so script.js colours html and body BOTH (same as upstreamprogram.org).
-   The page colour itself is painted by html::before: as tall as the page and no taller, under the backdrop, so the footer colour never shows mid-page. */
-html { position: relative; }
-html::before { content: ""; position: absolute; inset: 0; z-index: 0; background-color: var(--bg); pointer-events: none; }
+   The page colour itself is painted by .backdrop, as tall as the page and no taller, so the footer colour never shows mid-page. */
 /* Safari on Mac keeps its top bar tied to the page colour, so the footer colour past the end comes from a block behind the page instead */
 .past-end { position: fixed; left: 0; right: 0; top: 50%; height: 200vh; z-index: -2; background-color: var(--foot); pointer-events: none; }
 /* theme switch: every colour fades together */
-html.theme-switching, html.theme-switching::before, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
     transition: background-color .45s ease-in-out, background-image .45s ease-in-out, color .45s ease-in-out, border-color .45s ease-in-out, fill .45s ease-in-out, stroke .45s ease-in-out, box-shadow .45s ease-in-out !important;
 }
-@media (prefers-reduced-motion: reduce) { html.theme-switching, html.theme-switching::before, html.theme-switching * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html.theme-switching, html.theme-switching * { transition: none !important; } }
 
 /* switching light/dark on larger screens: a slow whole-page crossfade */
 html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation-duration: .5s; animation-timing-function: ease-in-out; }
@@ -517,7 +520,7 @@ html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(roo
    or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar so no edge shows. */
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
     .site-header { background-color: var(--bg); }
-    body::before, body::after { --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem); }
+    .backdrop { --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem); }
 }
 
 /* status board: Right Now */

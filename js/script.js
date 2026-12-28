@@ -57,7 +57,7 @@ function followFade(ms) {
         if (run !== followRun) return;
         if (now > end) { paintBrowserChrome(); return; }
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = getComputedStyle(document.documentElement, "::before").backgroundColor;
+        if (meta) meta.content = getComputedStyle(document.querySelector(".backdrop") || document.body).backgroundColor;
         dot = document.createElement("div");
         dot.setAttribute("aria-hidden", "true");
         dot.style.cssText = "position:fixed;left:0;top:50%;width:1px;height:1px;pointer-events:none";
@@ -231,16 +231,21 @@ function followFade(ms) {
 
     // Dark mode toggle (saved choice is applied early by a tiny inline script in each page's <head>)
     (() => {
-        const btn = document.querySelector(".theme-toggle");
-        if (!btn) return;
+        const btns = document.querySelectorAll(".theme-toggle, .theme-dock"); // the floating one, and the third circle in the footer
+        if (!btns.length) return;
+        // only one shows at a time: the floating one steps aside while the footer is on screen
+        const float = document.querySelector(".theme-toggle"), foot = document.querySelector(".site-footer");
+        if (float && foot && "IntersectionObserver" in window) new IntersectionObserver((en) => float.classList.toggle("docked", en[en.length - 1].isIntersecting)).observe(foot);
         const root = document.documentElement;
         let fadeTimer;
         const sync = () => {
             const dark = root.getAttribute("data-theme") === "dark";
-            btn.setAttribute("aria-pressed", dark);
-            btn.setAttribute("aria-label", dark ? "Switch to Light Mode" : "Switch to Dark Mode");
+            btns.forEach((b) => {
+                b.setAttribute("aria-pressed", dark);
+                b.setAttribute("aria-label", dark ? "Switch to Light Mode" : "Switch to Dark Mode");
+            });
         };
-        btn.addEventListener("click", () => {
+        btns.forEach((b) => b.addEventListener("click", () => {
             const dark = root.getAttribute("data-theme") !== "dark";
             try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
             const swap = () => {
@@ -267,7 +272,7 @@ function followFade(ms) {
                 swap();
                 followFade(200);
             }
-        });
+        }));
         const apply = () => {
             let dark = false;
             try { dark = localStorage.getItem("theme") === "dark"; } catch (e) {}
