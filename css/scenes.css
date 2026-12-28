@@ -4,8 +4,9 @@
 .scene.flip .stage { order: 2; }
 @media (min-width: 861px) { .scene { padding-block: 3rem; } } /* the same gap between every two roles */
 @media (min-width: 861px) and (max-width: 1240px) { .scene { padding-block: 3.9rem; } }
-.scene h2 { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.7rem); line-height: 1.14; text-wrap: balance; }
-.scene .job { margin: 1.3rem 0 0; font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: var(--blue); }
+.scene h2 { max-width: 15em; font-size: 1.6rem; line-height: 1.2; text-wrap: balance; } /* a clear step below the page heading, like the titles on Academics; always two lines */
+@media (min-width: 861px) { .scene h2 { font-size: clamp(1.8rem, 1rem + 1.35vw, 2.2rem); } }
+.scene .job { margin: 1rem 0 0; font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: var(--blue); }
 .scene .role { margin: .1rem 0 1rem; line-height: 1.6; }
 .scene .say { margin: 0; color: var(--muted); max-width: 41rem; }
 .scene .link { margin-top: 1.1rem; }
@@ -43,10 +44,10 @@ html[data-theme="dark"] .ping, .night .ping { background: #2f6fc0; box-shadow: 0
 .scene .say strong { color: var(--blue); font-weight: 600; } html[data-theme="dark"] .scene .say strong { color: #fff; }
 /* what Kevin did: three action words */
 .did { max-width: 41rem; margin: 1.7rem 0 0; padding: 0; }
-.did h3 { font-size: 1.45rem; line-height: 1.3; white-space: nowrap; } html[data-theme="dark"] .did h3 { color: #fff; } html .night .did h3 { color: var(--soft); }
+.did h3 { font-size: 1.08rem; line-height: 1.3; white-space: nowrap; } html[data-theme="dark"] .did h3 { color: #fff; } html .night .did h3 { color: var(--soft); }
 .did p { margin: .3rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
 .cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2rem; }
-@media (min-width: 861px) and (max-width: 1240px) { .cols { gap: 1rem; } .did .cols p { font-size: .92rem; } .did .cols h3 { font-size: 1.3rem; } } /* so every blurb still takes the same two lines on a small laptop */
+@media (min-width: 861px) and (max-width: 1240px) { .cols { gap: 1rem; } .did .cols p { font-size: .92rem; } .did .cols h3 { font-size: 1.05rem; } } /* so every blurb still takes the same two lines on a small laptop */
 .scene .did ~ .link { margin-top: 1.5rem; } .night .link { -webkit-font-smoothing: antialiased; } /* pale text on navy looks heavier than it is */
 .nb { white-space: nowrap; }
 
@@ -194,3 +195,4 @@ html[data-theme="dark"] .good { color: #86dfb2; background: #123d2b; } html[data
 /* clear space between roles, about the same at every size */
 .scene + .scene { padding-top: 3.4rem; }
 @media (min-width: 1241px) { .scene + .scene { padding-top: 4.1rem; } }
+.page-head + .scene { padding-top: 0; } /* the first role sits as close to the page heading as on Media */
