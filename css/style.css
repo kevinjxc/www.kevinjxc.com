@@ -213,6 +213,9 @@ html[data-theme="dark"] .btn.primary:hover { background: #4a8bd8; }
     content: ""; position: absolute; inset: 1.25rem -1.25rem -1.25rem 1.25rem; border-radius: 50%;
     background: var(--gold); opacity: .9; z-index: 0;
 }
+/* the gold shape waits for the photo, so it is never seen alone (.ready, script.js) */
+.hero-photo::before { transition: opacity .45s ease; }
+.js .hero-photo:not(.ready)::before { opacity: 0; }
 .photo-frame { position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 50%; box-shadow: var(--shadow); }
 .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; transform: translate(-.9%, -7%) scale(1.3); transform-origin: 52% 30%; }
 
@@ -654,36 +657,23 @@ html[data-theme="dark"] .form-status.is-error, html[data-theme="dark"] .field .r
 /* the front photo is solid from the start; the ones behind it wait until every photo is loaded, then fade in together (.ready, script.js),
    so they never flash before or through the front one */
 .bio-photo:not(.ready) img:not([data-pos="0"]) { opacity: 0; }
-.bio-photo img.fling { animation: bio-fling .95s cubic-bezier(.3,.7,.3,1) forwards; }
+/* dealt off to the side in one smooth move, then back in under the deck, landing exactly on its resting place there. Only the position is
+   animated (the switch from top to bottom is its own step), so the phone's graphics chip can run it without stutter */
+.bio-photo img { will-change: transform; }
+.bio-photo img.fling { transition: none; animation: bio-fling .85s both, bio-under .85s both; }
 @keyframes bio-fling {
-    0% { z-index: 6; transform: none; opacity: 1; }
-    40% { z-index: 6; transform: translate(calc(48% * var(--dir, 1)), -6%) rotate(calc(11deg * var(--dir, 1))); opacity: 1; }
-    41% { z-index: 0; }
-    100% { z-index: 0; transform: translate(0, -12%) rotate(0deg) scale(.8); opacity: 0; }
+    0% { transform: none; animation-timing-function: cubic-bezier(.3, .1, .4, 1); }
+    45% { transform: translate(calc(52% * var(--dir, 1)), -6%) rotate(calc(10deg * var(--dir, 1))) scale(.97); animation-timing-function: cubic-bezier(.5, 0, .25, 1); }
 }
+@keyframes bio-under { 0%, 45% { z-index: 7; } 45.01%, 100% { z-index: 1; } }
 .bio-photo img[data-i="0"] { object-position: 58% 50%; }
 .bio-photo img[data-i="2"] { object-position: 48% 50%; object-view-box: inset(8% 0 3% 0); }
 .bio-photo img[data-i="3"] { object-position: 50% 0; object-view-box: inset(0 0 14% 0); }
 .bio-photo img[data-i="5"] { object-position: 50% 32%; }
 
-/* carousel controls, after the UpSTREAM site: progress segments along the bottom, plain arrows at the sides */
-.bio-photo .dots { position: absolute; left: 50%; bottom: .9rem; z-index: 2; display: flex; gap: .3rem; width: min(11rem, 62%); transform: translateX(-50%); }
-.bio-photo .dots button { flex: 1; height: 1.2rem; padding: 0; border: 0; background: none; position: relative; cursor: pointer; }
-.bio-photo .dots button::before, .bio-photo .dots button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; }
-.bio-photo .dots button::before { background: rgba(255,255,255,.5); box-shadow: 0 1px 4px rgba(0,30,70,.35); }
-.bio-photo .dots button.seen::before { background: rgba(255,255,255,.95); }
-.bio-photo .dots button::after { background: var(--gold); transform: scaleX(0); transform-origin: left center; }
-.bio-photo .dots button.active::after { transform: scaleX(1); }
-@keyframes bioseg { to { transform: scaleX(1); } }
-.bio-photo .slide-nav { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 2.5rem; height: 2.75rem; padding: 0; transform: translateY(-50%); color: #fff; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 1px 4px rgba(0,30,70,.7)); transition: opacity .25s ease, transform .2s ease; }
-.bio-photo .slide-nav.prev { left: .25rem; }
-.bio-photo .slide-nav.next { right: .25rem; }
-.bio-photo .slide-nav svg { width: 1.15rem; height: .82rem; fill: none; stroke: currentColor; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
-.bio-photo .slide-nav:hover { transform: translateY(-50%) scale(1.12); }
-@media (hover: hover) {
-    .bio-photo .slide-nav, .bio-photo .dots { opacity: 0; transition: opacity .25s ease, transform .2s ease; }
-    .bio-photo:hover .slide-nav, .bio-photo:hover .dots, .bio-photo:focus-within .slide-nav, .bio-photo:focus-within .dots { opacity: 1; }
-}
+/* one see-through button over the whole deck; fast taps never zoom, select or tint the photo */
+.bio-photo .deck { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 1.8rem; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bio-photo { -webkit-user-select: none; user-select: none; }
 .bio-text h1 { font-size: clamp(2rem, 1.2vw + 1.55rem, 2.7rem); margin-bottom: .5rem; }
 .bio-role { margin: 0 0 1.6rem; font-size: 1.1rem; font-weight: 500; letter-spacing: .01em; color: var(--muted); }
 .bio-version p { margin: 0 0 1.5rem; max-width: 42rem; font-size: 1.2rem; line-height: 2; color: var(--muted); }
@@ -691,7 +681,7 @@ html[data-theme="dark"] .form-status.is-error, html[data-theme="dark"] .field .r
 .bio-foot { margin: 1.6rem 0 0; max-width: 42rem; }
 .bio-links { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 0; }
 html[data-theme="dark"] .bio-text strong { color: #fff; }
-@media (prefers-reduced-motion: reduce) { .bio-photo img { transition: none; } .bio-photo img.fling { animation: none; } .bio-photo .dots button.active::after { animation: none; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .bio-photo img { transition: none; } .bio-photo img.fling { animation: none; } }
 @media (max-width: 860px) {
     .bio { grid-template-columns: 1fr; row-gap: 2.25rem; }
     .bio-photo { position: relative; top: 0; width: calc(100% - 1rem); max-width: 30rem; aspect-ratio: 5 / 4; }

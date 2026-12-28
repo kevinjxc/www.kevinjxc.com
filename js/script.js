@@ -345,6 +345,12 @@ function followFade(ms) {
     });
 })();
 
+// ---- home page: the gold shape behind the photo appears with the photo, never before it ----
+(function () {
+    const hero = document.querySelector(".hero-photo"), img = hero && hero.querySelector("img");
+    if (img) img.decode().catch(() => {}).then(() => hero.classList.add("ready"));
+})();
+
 // ---- about page: photo carousel (after the UpSTREAM site) and the Short / Medium / Long biography ----
 (function () {
     const show = document.querySelector(".bio-photo.slideshow");
@@ -352,29 +358,15 @@ function followFade(ms) {
         const slides = [...show.querySelectorAll("img")];
         if (slides.length > 1) {
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const delay = 5000;
-            let current = 0, timer;
-            const dots = document.createElement("div");
-            dots.className = "dots";
-            dots.style.setProperty("--dur", delay + "ms");
-            const buttons = slides.map((_, i) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.setAttribute("aria-label", "Show photo " + (i + 1));
-                b.addEventListener("click", () => { go(i); restart(); });
-                dots.appendChild(b);
-                return b;
-            });
-            show.appendChild(dots);
-            [["prev", "Previous photo", "M26 10H2M10 2L2 10l8 8", -1], ["next", "Next photo", "M2 10h24M18 2l8 8-8 8", 1]].forEach(([cls, label, path, step]) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.className = "slide-nav " + cls;
-                b.setAttribute("aria-label", label);
-                b.innerHTML = '<svg viewBox="0 0 28 20" aria-hidden="true"><path d="' + path + '"/></svg>';
-                b.addEventListener("click", () => { go(current + step); restart(); });
-                show.appendChild(b);
-            });
+            let current = 0;
+            // the whole photo is one see-through button on top of the deck: click, tap, or use the keyboard. Nothing sits under the photos.
+            const next = document.createElement("button");
+            next.type = "button";
+            next.className = "deck";
+            next.setAttribute("aria-label", "Next photo");
+            next.addEventListener("click", () => go(current + 1));
+            next.addEventListener("keydown", (e) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (step) { e.preventDefault(); go(current + step); } });
+            show.appendChild(next);
             const n = slides.length;
             function go(i) {
                 const prev = current;
@@ -383,26 +375,20 @@ function followFade(ms) {
                 if (!reduce && prev !== current && (prev + 1) % n === current) {
                     const out = slides[prev]; // the top card is dealt off to the side, then slips behind the deck
                     out.style.setProperty("--dir", Math.random() < .5 ? -1 : 1); out.classList.remove("fling"); void out.offsetWidth; out.classList.add("fling");
-                    out.addEventListener("animationend", () => out.classList.remove("fling"), { once: true });
+                }
+                const top = slides[current];
+                if (top.classList.contains("fling")) { // clicking fast: this photo is still flying off, so it glides back from wherever it is now
+                    top.style.transform = getComputedStyle(top).transform; top.style.transition = "none"; top.classList.remove("fling");
+                    void top.offsetWidth; top.style.transition = top.style.transform = "";
                 }
                 slides.forEach((s, k) => {
                     const p = (k - current + n) % n;
                     s.dataset.pos = p;
                     s.classList.toggle("active", p === 0);
                 });
-                buttons.forEach((b, k) => {
-                    b.classList.remove("active");
-                    b.classList.toggle("seen", k < current);
-                    if (k === current) { void b.offsetWidth; b.classList.add("active"); } // restarts the progress fill
-                });
             }
-            function restart() {
-                clearInterval(timer);
-                // no autoplay: the deck only shuffles when clicked
-            }
-            slides[0].parentNode.addEventListener("click", e => { if (e.target.closest("button")) return; go(current + 1); restart(); });
+            show.addEventListener("animationend", (e) => { if (e.animationName === "bio-fling") e.target.classList.remove("fling"); });
             go(0);
-            restart();
             // show the photos behind the front one only once all of them can be drawn at once (a photo that fails to load doesn't hold up the rest)
             const drawn = (img) => { img.loading = "eager"; return img.decode().catch(() => {}); };
             drawn(slides[0]).then(() => Promise.all(slides.slice(1).map(drawn))).then(() => show.classList.add("ready"));
