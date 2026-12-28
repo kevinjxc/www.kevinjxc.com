@@ -14,7 +14,7 @@ function paintBrowserChrome() {
 }
 paintBrowserChrome();
 
-// Colour of the stretched area when the page is pulled past an end: footer colour within a screen of the end, page colour everywhere else.
+// Colour of the stretched area when the page is pulled past an end: page colour in the top half, footer colour in the bottom half.
 // (Safari fills that area with one flat colour taken from html/body, so it is switched as you scroll. Set on just those two: a variable here would restyle the whole page.)
 (function () {
     const root = document.documentElement;
@@ -30,7 +30,7 @@ paintBrowserChrome();
     let last = false;
     const setEdge = () => {
         const max = root.scrollHeight - window.innerHeight, left = max - window.scrollY;
-        const end = left < Math.min(window.innerHeight, max / 2);
+        const end = left < max / 2; // early enough that Safari has finished fading to it before anyone reaches the end
         if (end === last) return;
         last = end;
         [root, document.body].forEach((el) => { el.style.backgroundColor = end ? "var(--foot)" : ""; });

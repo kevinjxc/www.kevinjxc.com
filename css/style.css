@@ -63,12 +63,13 @@ body {
 
 img { max-width: 100%; height: auto; display: block; }
 
-/* Backdrop: soft glows + faint topographic contours. The outer box is exactly as tall as the page and cuts off anything beyond it; the layers
+/* Backdrop: soft glows + faint topographic contours. The outer box ends underneath the footer, never at its edge (the page colour would show
+   there as a hairline when the page is pulled up), and cuts off anything beyond it; the layers
    inside follow the screen but cannot leave that box. So on iPhones, where pinned layers stay with the screen while the page is pulled up,
    nothing of them can ever show past the footer. Keep them ::before/::after: with a real sticky element here, Safari stops drawing the page
    at its search bar and leaves a flat strip behind it. */
 body { position: relative; }
-.backdrop { position: absolute; inset: 0; z-index: 0; background-color: var(--bg); display: grid; overflow: hidden; overflow: clip; pointer-events: none; }
+.backdrop { position: absolute; inset: 0 0 4rem; z-index: 0; background-color: var(--bg); display: grid; overflow: hidden; overflow: clip; pointer-events: none; }
 .backdrop::before, .backdrop::after { grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: 100vh; }
 .backdrop::after {
     content: "";
@@ -491,6 +492,8 @@ main { flex: 1 0 auto; }
 :root { --foot: #0d3a7f; }
 html[data-theme="dark"] { --foot: #102a4f; }
 main, .site-footer { position: relative; z-index: 1; }
+/* the footer paints its colour a screen's height below itself, so it and the area under it are one piece with no line between them */
+.site-footer { box-shadow: 0 100vh 0 0 var(--foot); }
 main { overflow-x: clip; }
 .foot { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
 /* phones: smaller text and circles, so the two never touch. Where one line would be too tight, "All rights reserved." drops to its own */
@@ -519,7 +522,11 @@ html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(roo
 /* phones and tablets: Safari colours the strip above the navbar from the navbar's own background, so it needs a real one at all times,
    or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar so no edge shows. */
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
-    .site-header { background-color: var(--bg); }
+    .site-header { background-color: var(--bg); border-color: transparent !important; }
+    /* what you see of the navbar is this layer. Safari's strip copies the navbar's own colour, hidden behind it, and always shows it one frame
+       late, so during a light/dark switch that hidden colour runs one frame ahead and the two change together (from upstreamprogram.org) */
+    .site-header::before { content: ""; position: absolute; inset: 0 0 -1px; z-index: -1; background-color: var(--bg); border-bottom: 1px solid transparent; pointer-events: none; transition: border-color .25s; }
+    .site-header.scrolled::before { border-bottom-color: var(--line); }
     /* nothing here is pinned to the screen except the navbar and the small round button (same as upstreamprogram.org): the glows are painted
        on the page itself, one gold and one blue every 90rem, and the contour lines stay on the first screen */
     .backdrop {
@@ -532,6 +539,8 @@ html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(roo
     .backdrop::before { position: relative; }
     .backdrop::after { display: none; }
 }
+/* iPhone and iPad only: on a Mac the strip is never late */
+@supports (-webkit-touch-callout: none) { html.theme-switching .site-header { transition: background-color .45s ease-in-out -15ms !important; } }
 
 /* status board: Right Now */
 
