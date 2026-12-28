@@ -791,6 +791,10 @@ html[data-theme="dark"] .bio-version mark { color: #fff; }
 
 .bio-version mark, .step-body p mark, .tech-list p mark { margin: 0 -.12em; } /* takes no extra room, so descriptions keep the same number of lines */
 mark.snug, .bio-version mark.snug, .step-body p mark.snug, .tech-list p mark.snug { padding-right: .04em; margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+/* dark mode: ink on a dark page looks wider than it is, so it reaches out a little less. The words stay where they are */
+html[data-theme="dark"] mark { padding-inline: .08em; margin-inline: .01em; }
+html[data-theme="dark"] :is(.bio-version, .step-body p, .tech-list p, .scene .say) mark { margin-inline: -.08em; }
+html[data-theme="dark"] mark.snug, html[data-theme="dark"] :is(.bio-version, .step-body p, .tech-list p, .scene .say) mark.snug { padding-right: .04em; margin-right: 0; }
 
 /* academics: honors as marked-up notes */
 .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.2rem, 4vw, 3.2rem); }

@@ -72,6 +72,7 @@ html[data-theme="dark"] .ping, .night .ping { background: #2f6fc0; box-shadow: 0
 /* the highlighter, when a scene decides the moment (elsewhere <mark> does it on scroll) */
 .hl { background: linear-gradient(var(--marker), var(--marker)) 0 58% / 0 80% no-repeat; padding: 0 .16em; margin: 0 -.16em; border-radius: .22em .1em .26em .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .8s cubic-bezier(.5, .1, .2, 1); }
 .hl.on { background-size: 100% 80%; }
+html[data-theme="dark"] .hl:not(.essay-t .hl) { padding-inline: .1em; margin-inline: -.1em; } /* a little less in dark mode, like every highlight */
 /* the ink reaches under the tails of g, j, p, and y */
 .scene .say mark:not(.night *) { background-position: 0 91%; } .js .scene .say mark:not(.night *) { background-size: 0 88%; } .js .scene .say mark.lit:not(.night *) { background-size: 100% 88%; }
 @media (prefers-reduced-motion: reduce) { .js .scene .say mark:not(.night *) { background-size: 100% 88%; } }
