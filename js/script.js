@@ -420,120 +420,22 @@ function followFade(ms) {
     }
 })();
 
-// ---- easter egg: every mention of Berkeley is clickable and throws confetti (also: type "gobears", or the Konami code) ----
-(function () {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rand = (a, b) => a + Math.random() * (b - a);
-
-    // confetti: navy, gold and sky pieces fall from the top of the screen. Every call adds a fresh burst to the same canvas, so it never refuses.
-    const colors = ["#003262", "#0b4a8f", "#fdb515", "#d9a227", "#d9e8f7", "#ffffff", "#7fb0e6"];
-    let cv, ctx, bits = [], dpr = 1, raf = 0;
-    function confetti() {
-        if (reduce) return;
-        if (!cv) {
-            cv = document.createElement("canvas");
-            cv.className = "confetti";
-            cv.setAttribute("aria-hidden", "true");
-            ctx = cv.getContext("2d");
-            document.body.appendChild(cv);
-        }
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (cv.width !== innerWidth * dpr || cv.height !== innerHeight * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
-        const w = cv.width, h = cv.height;
-        for (let i = 0; i < 130; i++) {
-            bits.push({
-                x: rand(0, w), y: rand(-h * .5, -10 * dpr), s: rand(6, 11) * dpr, vy: rand(2.2, 4.6) * dpr, vx: rand(-.9, .9) * dpr,
-                r: rand(0, 6.28), vr: rand(-.14, .14), c: colors[(Math.random() * colors.length) | 0], p: rand(0, 6.28)
-            });
-        }
-        if (!raf) raf = requestAnimationFrame(frame);
-    }
-    function frame() {
-        const w = cv.width, h = cv.height;
-        ctx.clearRect(0, 0, w, h);
-        bits = bits.filter((b) => b.y < h + 20);
-        bits.forEach((b) => {
-            b.y += b.vy; b.x += b.vx + Math.sin(b.p += .4) * .7 * dpr; b.r += b.vr;
-            ctx.save();
-            ctx.translate(b.x, b.y);
-            ctx.rotate(b.r);
-            ctx.scale(1, Math.cos(b.r * 1.7));
-            ctx.fillStyle = b.c;
-            ctx.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66);
-            ctx.restore();
-        });
-        if (bits.length) raf = requestAnimationFrame(frame);
-        else { raf = 0; cv.remove(); cv = null; }
-    }
-
-    // wrap every "Berkeley", "UC Berkeley" and "University of California" in the page text so it looks and acts like a link
-    const nameRe = /(?:UC\s+|University of California,?\s*)?Berkeley|University of California/gi;
-    const skip = /^(A|BUTTON|SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|SELECT|TITLE|CANVAS|SVG)$/i;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-        acceptNode(n) {
-            const p = n.parentElement;
-            if (!p || skip.test(p.tagName) || p.closest("a, button, .berk, svg")) return NodeFilter.FILTER_REJECT;
-            nameRe.lastIndex = 0;
-            return nameRe.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-        }
-    });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach((n) => {
-        const text = n.nodeValue, frag = document.createDocumentFragment();
-        let last = 0, m;
-        nameRe.lastIndex = 0;
-        while ((m = nameRe.exec(text))) {
-            if (text[m.index - 1] === "@") continue; // an email address does not count
-            frag.append(text.slice(last, m.index));
-            const s = document.createElement("span");
-            s.className = "berk";
-            s.tabIndex = 0;
-            s.setAttribute("role", "button");
-            s.setAttribute("title", "Go Bears!");
-            s.textContent = m[0];
-            frag.append(s);
-            last = m.index + m[0].length;
-        }
-        frag.append(text.slice(last));
-        n.replaceWith(frag);
-    });
-    document.addEventListener("click", (e) => {
-        if (e.target.closest && e.target.closest(".berk")) confetti();
-    });
-    document.addEventListener("keydown", (e) => {
-        if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("berk")) { e.preventDefault(); confetti(); }
-    });
-
-    // type "gobears" anywhere (outside form fields) or the Konami code
-    const secrets = [
-        { keys: "gobears".split(""), at: 0 },
-        { keys: ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"], at: 0 }
-    ];
-    addEventListener("keydown", (e) => {
-        if (/^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable) return;
-        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        secrets.forEach((s) => {
-            s.at = k === s.keys[s.at] ? s.at + 1 : (k === s.keys[0] ? 1 : 0);
-            if (s.at === s.keys.length) { s.at = 0; confetti(); }
-        });
-    });
-})();
-
 /* Highlighter: draw each <mark> once it scrolls into view */
 (function () {
     const marks = document.querySelectorAll("mark");
     if (!marks.length) return;
+    marks.forEach((m) => { const n = m.nextSibling; if (n && /^[,.;:!?)\u2019\u201d]/.test(n.nodeValue || "")) m.classList.add("snug"); }); // the ink stops at the word, never under the comma that follows
     if (!("IntersectionObserver" in window)) { marks.forEach((m) => m.classList.add("lit")); return; }
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("lit"); io.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        e.target.classList.add("lit"); io.unobserve(e.target);
     }), { rootMargin: "0px 0px -10% 0px" });
     marks.forEach((m) => io.observe(m));
 })();
 
 // ---- no floating last lines: on tablets and up, a paragraph that would end on 1-3 words is narrowed just enough to end on a fuller line ----
 (function () {
-    const paras = [...document.querySelectorAll("main p")].filter((p) => !p.closest(".sheet, .strip-viewport, .visually-hidden, .band-note, form") && !p.querySelector("br, .btn"));
+    const paras = [...document.querySelectorAll("main p, .how dd")].filter((p) => !p.closest(".sheet, .strip-viewport, .visually-hidden, .band-note, form") && !p.querySelector("br, .btn"));
     if (!paras.length) return;
     const wide = window.matchMedia("(min-width: 641px)");
     const range = document.createRange();
@@ -613,4 +515,16 @@ function followFade(ms) {
     });
     new ResizeObserver(hold).observe(main);
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => window.addEventListener(t, () => { until = 0; }, { passive: true }));
+})();
+
+// ---- contact cards: the one you picked turns dark, and a second click clears it. The website card points at the form on this very page, so it scrolls there ----
+(function () {
+    const cards = document.querySelectorAll(".contact-card");
+    cards.forEach((c) => c.addEventListener("click", (e) => {
+        if (c.pathname === location.pathname && c.host === location.host && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+            e.preventDefault();
+            if (!c.classList.contains("is-active")) document.querySelector(".form-card").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+        cards.forEach((o) => o.classList.toggle("is-active", o === c && !o.classList.contains("is-active")));
+    }));
 })();

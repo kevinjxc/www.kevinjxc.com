@@ -22,6 +22,7 @@
     --radius: 1.25rem;
     --display: "Fraunces", Georgia, "Times New Roman", serif;
     --text: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --deep: linear-gradient(135deg, #0f3d85, #061d4d); /* the dark sections, on Home and Experience */
     --wrap: 72rem;
     --top: clamp(1.25rem, 2.8vw, 1.4rem);
     --h1: clamp(2.2rem, 3.9vw + .3rem, 3.55rem);
@@ -329,7 +330,7 @@ html[data-theme="dark"] .card:nth-child(3n+3) .tag { --tag-bg: rgba(80, 200, 140
 
 /* ----------------------------------------------- split "now" + stat band */
 
-.band { margin-top: clamp(6rem, 9vw, 7.5rem); padding-block: clamp(4.5rem, 8vw, 6rem); background: linear-gradient(135deg, #0b4a8f, #003262); color: #eaf1f9; }
+.band { margin-top: clamp(6rem, 9vw, 7.5rem); padding-block: clamp(4.5rem, 8vw, 6rem); background: var(--deep); color: #eaf1f9; }
 .band .eyebrow { color: var(--gold); }
 .band h2 { color: #fff; }
 .band-stats { --g: clamp(2rem, 4.5vw, 4rem); list-style: none; margin: 2.5rem 0 2.5rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); }
@@ -479,7 +480,7 @@ main { flex: 1 0 auto; }
       of the page. The backdrop sits above the body colour and below the content so this never shows mid-page.
    2. Nothing may be wider than the screen: html and main clip sideways overflow so zooming out on a phone never reveals blank space.
    3. Safe-area insets keep content, the footer and the toggle clear of notches and the home bar. */
-:root { --foot: #083f7c; }
+:root { --foot: #0d3a7f; }
 html[data-theme="dark"] { --foot: #102a4f; }
 main, .site-footer { position: relative; z-index: 1; }
 main { overflow-x: clip; }
@@ -551,6 +552,7 @@ html[data-theme="dark"] .story p strong, html[data-theme="dark"] .what p strong 
 .contact-card small { grid-area: label; align-self: end; font-size: .85rem; line-height: 1.2; color: var(--muted); }
 .contact-card span { grid-area: value; align-self: start; font-size: clamp(.8rem, 1.5vw, 1.02rem); font-weight: 500; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
 
+.form-card { scroll-margin-top: 1.5rem; }
 .form-card {
     position: relative; isolation: isolate; overflow: hidden;
     padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 2.5rem) 5rem;
@@ -590,6 +592,11 @@ html[data-theme="dark"] .form-card { background: var(--surface); }
 html[data-theme="dark"] .form-card::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -30 1440 190' preserveAspectRatio='none' fill='none' stroke-linecap='round'><path d='M-20 120 C 260 20, 480 170, 760 80 S 1160 10, 1460 70' stroke='%236aa8ea' stroke-opacity='0.26' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='M-20 100 C 240 10, 460 150, 740 60 S 1140 -10, 1460 50' stroke='%236aa8ea' stroke-opacity='0.17' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='M-20 80 C 220 0, 440 130, 720 40 S 1120 -30, 1460 30' stroke='%236aa8ea' stroke-opacity='0.11' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='M-20 140 C 280 40, 500 190, 780 100 S 1180 30, 1460 90' stroke='%23d9a227' stroke-opacity='0.85' stroke-width='2' vector-effect='non-scaling-stroke'/></svg>"); }
 html[data-theme="dark"] .field input, html[data-theme="dark"] .field textarea { background: var(--bg); }
 html[data-theme="dark"] .field input:focus, html[data-theme="dark"] .field textarea:focus { background: var(--bg); box-shadow: 0 0 0 3px rgba(120, 170, 235, .2); }
+/* the card you picked stays dark, like UpSTREAM's */
+.contact-card.is-active, .contact-card.is-active:nth-child(even), html[data-theme="dark"] .contact-card.is-active, html[data-theme="dark"] .contact-card.is-active:nth-child(even) { background: #003262; border-color: #003262; }
+html[data-theme="dark"] .contact-card.is-active, html[data-theme="dark"] .contact-card.is-active:nth-child(even) { background: #2f74c0; border-color: #2f74c0; }
+.contact-card.is-active small { color: rgba(255, 255, 255, .8); } .contact-card.is-active span { color: #fff; }
+.contact-card.is-active svg, .contact-card.is-active:nth-child(even) svg, html[data-theme="dark"] .contact-card.is-active svg { stroke: #003262; background: #fff; }
 html[data-theme="dark"] .contact-card:hover { box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .7); }
 html[data-theme="dark"] .contact-card:nth-child(even):hover { border-color: var(--gold); }
 html[data-theme="dark"] .field.has-error input, html[data-theme="dark"] .field.has-error textarea, html[data-theme="dark"] .field [aria-invalid="true"] { border-color: #e66a5c; }
@@ -651,14 +658,6 @@ html[data-theme="dark"] .bio-text strong { color: #fff; }
         .bio-photo img { border-radius: 1.6rem; }
     .bio-version p { font-size: 1.12rem; }
 }
-
-/* ---- easter egg: every Berkeley mention is clickable (confetti) ---- */
-.berk { cursor: pointer; background: linear-gradient(var(--gold), var(--gold)) 50% 100% / 0 1.5px no-repeat; padding-bottom: .2em; transition: background-size .28s ease, color .2s ease; -webkit-tap-highlight-color: transparent; }
-.berk:hover, .berk:focus-visible { color: var(--blue-2); background-size: 100% 1.5px; outline: none; }
-.berk:active { background-image: linear-gradient(rgba(253, 181, 21, .4), rgba(253, 181, 21, .4)); background-position: 50% 50%; background-size: 100% 100%; }
-html[data-theme="dark"] .berk:hover, html[data-theme="dark"] .berk:focus-visible { color: #fff; }
-.confetti { position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; pointer-events: none; }
-@media print { .confetti { display: none; } }
 
 /* ---- seamless page-to-page transitions (cross-document view transitions; browsers without support just navigate normally) ---- */
 @view-transition { navigation: auto; }
@@ -784,8 +783,14 @@ html[data-theme="dark"] .tk-data .chips li { background: rgba(80, 200, 140, .18)
 :root { --marker: #ffd875; }
 html[data-theme="dark"] { --marker: rgba(253, 181, 21, .34); }
 mark { color: inherit; background: linear-gradient(var(--marker), var(--marker)) 0 58% / 100% 80% no-repeat; padding: 0 .12em; margin: 0 -.03em; border-radius: .22em .1em .26em .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.bio-version mark { color: var(--blue); font-weight: 600; }
+.hero h1 em { display: inline-block; }
+html[data-theme="dark"] .bio-version mark { color: #fff; }
 .js mark { background-size: 0 80%; transition: background-size .9s cubic-bezier(.5, .1, .2, 1) .15s; }
 .js mark.lit { background-size: 100% 80%; }
+
+.bio-version mark, .step-body p mark, .tech-list p mark { margin: 0 -.12em; } /* takes no extra room, so descriptions keep the same number of lines */
+mark.snug, .bio-version mark.snug, .step-body p mark.snug, .tech-list p mark.snug { padding-right: .04em; margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 
 /* academics: honors as marked-up notes */
 .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.2rem, 4vw, 3.2rem); }
@@ -818,6 +823,7 @@ mark { color: inherit; background: linear-gradient(var(--marker), var(--marker))
 .pub .role { font-weight: 500; color: var(--gold-ink); margin: 0 0 .5rem; }
 .pub h3 { font-size: clamp(1.45rem, 1.2vw + .9rem, 1.85rem); line-height: 1.22; margin: 0 0 1rem; text-wrap: balance; }
 .pub-body p:not(.role):not(.visually-hidden) { color: var(--muted); line-height: 1.9; margin: 0; }
+.pub-body p mark, .step-body p mark, .tech-list p mark { color: var(--blue); font-weight: 600; } html[data-theme="dark"] :is(.pub-body, .step-body, .tech-list) p mark { color: #fff; }
 .pub .btn-row { margin-top: 1.5rem; }
 /* same height with or without an arrow; beside the paper, all three share one row on a laptop */
 .pub .btn { min-height: 2.9rem; }
