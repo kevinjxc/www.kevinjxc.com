@@ -675,7 +675,8 @@ html[data-theme="dark"] .form-status.is-error, html[data-theme="dark"] .field .r
 .bio-photo .deck { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 1.8rem; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .bio-photo { -webkit-user-select: none; user-select: none; }
 .bio-text h1 { font-size: clamp(2rem, 1.2vw + 1.55rem, 2.7rem); margin-bottom: .5rem; }
-.bio-role { margin: 0 0 1.6rem; font-size: 1.1rem; font-weight: 500; letter-spacing: .01em; color: var(--muted); }
+.bio-role { margin: 0 0 1.6rem; font-size: 1.1rem; font-weight: 500; letter-spacing: .01em; color: var(--muted); text-wrap: balance; }
+@media (max-width: 480px) { .bio-role { font-size: clamp(.8rem, calc((100vw - 44px) / 22.6), 1.1rem); letter-spacing: 0; } } /* stays on one line on phones; if it ever has to wrap, both lines come out even */
 .bio-version p { margin: 0 0 1.5rem; max-width: 42rem; font-size: 1.2rem; line-height: 2; color: var(--muted); }
 .bio-text strong { color: var(--blue); font-weight: 600; }
 .bio-foot { margin: 1.6rem 0 0; max-width: 42rem; }
@@ -723,6 +724,7 @@ html[data-theme="dark"] .tk-data .chips li { background: rgba(80, 200, 140, .18)
 @media (max-width: 860px) { .bio-photo img[data-pos="1"] { transform: translate(-2.8%, -2.4%) rotate(-2.8deg) scale(.968); } .bio-photo img[data-pos="2"] { transform: translate(2.4%, -4%) rotate(2.4deg) scale(.935); } }
 @media (max-width: 860px) { .bio-photo img[data-pos="3"] { transform: translate(-1.9%, -5.7%) rotate(-4.4deg) scale(.9); } .bio-photo img[data-pos="4"] { transform: translate(3.7%, -7.3%) rotate(4.6deg) scale(.865); } }
 @media (max-width: 860px) { .bio-photo img[data-i="5"] { object-position: 50% 42%; } }
+@media (max-width: 860px) { .bio-photo img[data-i="2"] { object-position: 50% 50%; object-view-box: none; } } /* stacked layout: the wide UpSTREAM group photo (swapped in about.html at this same width) */
 
 /* 404: a big numeral, a short headline, one way home (after the upstream site's) */
 .error-page { padding-block: calc(var(--top) + clamp(1rem, 5vw, 3.5rem)) clamp(4rem, 12vw, 8rem); text-align: center; }
