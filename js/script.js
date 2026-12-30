@@ -97,18 +97,26 @@ function followFade(ms) {
     // Scroll reveal: every piece (heading, timeline step, card) fades in as it arrives, wherever it sits in a tall section
     const waiting = new Set(document.querySelectorAll(".reveal"));
     if ("IntersectionObserver" in window) {
-        let io, last = 0;
+        let io, last = 0, speed = 0, y = window.scrollY, at = 0;
+        window.addEventListener("scroll", () => { // px per millisecond
+            const now = performance.now(), to = window.scrollY;
+            speed = Math.abs(to - y) / Math.min(Math.max(now - at, 8), 50); y = to; at = now;
+        }, { passive: true });
         const show = (entries) => entries.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach((en) => {
             const el = en.target;
             io.unobserve(el); waiting.delete(el);
             // pieces that arrive together follow one another, top to bottom, then left to right. Pieces already scrolled past don't hold up the rest
-            const now = performance.now(), start = en.boundingClientRect.bottom < 0 ? now : last = Math.min(Math.max(now, last + 80), now + 400);
-            el.style.transitionDelay = Math.round(start - now) + "ms";
+            // The faster the scroll, the shorter the fade; at a flick, pieces are simply there, so the page never lags behind
+            const now = performance.now(), calm = now - at > 120 ? 1 : Math.min(1, Math.max(0, (3 - speed) / 1.8));
+            if (calm < .15 || en.boundingClientRect.bottom < 0) { el.classList.remove("reveal"); return; }
+            last = Math.min(Math.max(now, last + 40 * calm), now + 160 * calm);
+            el.style.transitionDelay = Math.round(last - now) + "ms";
+            el.style.transitionDuration = `${.4 * calm}s, ${.55 * calm}s`;
             el.classList.add("in");
             el.addEventListener("transitionend", function done(e) { // finished: back to the piece's own styles
                 if (e.target !== el || e.propertyName !== "transform") return;
                 el.removeEventListener("transitionend", done);
-                el.classList.remove("reveal", "in"); el.style.transitionDelay = "";
+                el.classList.remove("reveal", "in"); el.style.transitionDelay = el.style.transitionDuration = "";
             });
         });
         // "line" is how far up from the bottom of the screen (in %) a piece must come. Anything above the screen counts as arrived
