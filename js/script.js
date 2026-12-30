@@ -97,11 +97,13 @@ function followFade(ms) {
     // Scroll reveal: every piece (heading, timeline step, card) fades in as it arrives, wherever it sits in a tall section
     const waiting = new Set(document.querySelectorAll(".reveal"));
     if ("IntersectionObserver" in window) {
-        let io;
-        const show = (entries) => entries.filter((en) => en.isIntersecting).forEach((en, i) => {
+        let io, last = 0;
+        const show = (entries) => entries.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach((en) => {
             const el = en.target;
             io.unobserve(el); waiting.delete(el);
-            el.style.transitionDelay = Math.min(i, 5) * 90 + "ms"; // side by side pieces follow one another
+            // pieces that arrive together follow one another, top to bottom, then left to right. Pieces already scrolled past don't hold up the rest
+            const now = performance.now(), start = en.boundingClientRect.bottom < 0 ? now : last = Math.min(Math.max(now, last + 80), now + 400);
+            el.style.transitionDelay = Math.round(start - now) + "ms";
             el.classList.add("in");
             el.addEventListener("transitionend", function done(e) { // finished: back to the piece's own styles
                 if (e.target !== el || e.propertyName !== "transform") return;
