@@ -453,10 +453,9 @@ main { flex: 1 0 auto; }
 .social svg { width: 1.25rem; height: 1.25rem; }
 
 /* ----------------------------------------------------------- motion */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
-@media (max-width: 860px) { .js .reveal { transform: translateY(30px); transition-duration: .8s; } }
+.js .reveal { opacity: 0; transform: translateY(32px); transition: opacity .55s ease-out, transform .75s cubic-bezier(.2, .7, .2, 1); }
 .js .reveal.in { opacity: 1; transform: none; }
-.js.resized .reveal { opacity: 1; transform: none; transition: none; } /* once the window is resized, nothing waits to fade in */
+.js.resized .reveal { transition: none; } /* while the window is being resized, pieces that come on screen are simply there */
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -468,6 +467,7 @@ main { flex: 1 0 auto; }
     .site-header, .site-footer, .cta, .menu-btn { display: none; }
     body { background: #fff; color: #000; }
     .backdrop { display: none; }
+    .js .reveal { opacity: 1; transform: none; }
 }
 
 /* original cover photos */

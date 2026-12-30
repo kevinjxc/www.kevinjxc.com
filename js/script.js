@@ -94,15 +94,28 @@ function followFade(ms) {
     // Footer year
     document.querySelectorAll(".current-year").forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-    // Scroll reveal
-    const reveals = document.querySelectorAll(".reveal");
+    // Scroll reveal: every piece (heading, timeline step, card) fades in as it arrives, wherever it sits in a tall section
+    const waiting = new Set(document.querySelectorAll(".reveal"));
     if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-        }, { rootMargin: window.matchMedia("(max-width: 860px)").matches ? "0px 0px -40px 0px" : "0px 0px -80px 0px" }); // starts just as a section's heading comes on screen, so the fade is seen. Never a share of its height: on phones sections are several screens tall
-        reveals.forEach((el) => io.observe(el));
+        let io;
+        const show = (entries) => entries.filter((en) => en.isIntersecting).forEach((en, i) => {
+            const el = en.target;
+            io.unobserve(el); waiting.delete(el);
+            el.style.transitionDelay = Math.min(i, 5) * 90 + "ms"; // side by side pieces follow one another
+            el.classList.add("in");
+            el.addEventListener("transitionend", function done(e) { // finished: back to the piece's own styles
+                if (e.target !== el || e.propertyName !== "transform") return;
+                el.removeEventListener("transitionend", done);
+                el.classList.remove("reveal", "in"); el.style.transitionDelay = "";
+            });
+        });
+        // "line" is how far up from the bottom of the screen (in %) a piece must come. Anything above the screen counts as arrived
+        const watch = (line) => { if (io) io.disconnect(); io = new IntersectionObserver(show, { rootMargin: `100000px 0px -${line}% 0px` }); waiting.forEach((el) => io.observe(el)); };
+        const page = document.documentElement, atTop = window.scrollY < 5 && page.scrollHeight > window.innerHeight + 100;
+        watch(atTop ? 30 : 6); // on arrival, pieces peeking in at the bottom wait for the first scroll, so their fade is seen
+        if (atTop) window.addEventListener("scroll", () => watch(6), { once: true, passive: true });
     } else {
-        reveals.forEach((el) => el.classList.add("in"));
+        waiting.forEach((el) => el.classList.add("in"));
     }
 
     // Count-up stats
@@ -123,7 +136,7 @@ function followFade(ms) {
                 if (p < 1) requestAnimationFrame(tick);
             };
             requestAnimationFrame(tick);
-        }, { threshold: 0.6 });
+        }, { threshold: 0.6, rootMargin: "0px 0px -6% 0px" }); // counts while its card fades in
         io.observe(el);
     });
 
@@ -479,12 +492,12 @@ function followFade(ms) {
         const off = el.getBoundingClientRect().top - top;
         if (Math.abs(off) > 1) window.scrollTo({ top: window.scrollY + off, behavior: "instant" });
     };
-    let waiting = 0;
+    let waiting = 0, calm = 0;
     window.addEventListener("scroll", () => { clearTimeout(waiting); waiting = setTimeout(remember, 60); }, { passive: true });
     window.addEventListener("resize", () => {
         if (window.innerWidth === width) return; // phones change only the height while their toolbar hides
         width = window.innerWidth;
-        root.classList.add("resized");
+        root.classList.add("resized"); clearTimeout(calm); calm = setTimeout(() => root.classList.remove("resized"), 600);
         until = performance.now() + 500;
         hold();
         clearTimeout(waiting); waiting = setTimeout(remember, 560);
