@@ -99,7 +99,7 @@ function followFade(ms) {
     if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-        }, { rootMargin: window.matchMedia("(max-width: 860px)").matches ? "0px 0px 80px 0px" : "0px" }); // starts as a section's top edge reaches the screen (just before it on phones). Never a share of its height: on phones sections are several screens tall
+        }, { rootMargin: window.matchMedia("(max-width: 860px)").matches ? "0px 0px -40px 0px" : "0px 0px -80px 0px" }); // starts just as a section's heading comes on screen, so the fade is seen. Never a share of its height: on phones sections are several screens tall
         reveals.forEach((el) => io.observe(el));
     } else {
         reveals.forEach((el) => el.classList.add("in"));
