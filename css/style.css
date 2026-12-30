@@ -454,6 +454,7 @@ main { flex: 1 0 auto; }
 
 /* ----------------------------------------------------------- motion */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+@media (max-width: 860px) { .js .reveal { transition-duration: .5s; } }
 .js .reveal.in { opacity: 1; transform: none; }
 .js.resized .reveal { opacity: 1; transform: none; transition: none; } /* once the window is resized, nothing waits to fade in */
 
