@@ -734,6 +734,8 @@ html[data-theme="dark"] .bio-text strong { color: #fff; }
 
 /* ---- seamless page-to-page transitions (cross-document view transitions; browsers without support just navigate normally) ---- */
 @view-transition { navigation: auto; }
+/* not in Safari on Mac: after this fade its top bar was no longer a solid colour, so the page showed through it and in dark mode it turned lighter than the navbar */
+@supports (font: -apple-system-body) and (not (-webkit-touch-callout: none)) { @view-transition { navigation: none; } }
 .site-header { view-transition-name: site-header; }
 .theme-toggle { view-transition-name: theme-toggle; }
 html:not(.theme-vt)::view-transition-old(root) { animation: pageout .4s ease both; }
