@@ -123,12 +123,13 @@ p { margin: 0 0 1.25rem; }
 
 .brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; font-family: var(--display); font-size: 1.85rem; font-weight: 500; letter-spacing: -0.015em; color: var(--blue); }
 .brand { font-variation-settings: "opsz" 14; transform-origin: left center; transition: transform .25s ease; }
+@media (min-width: 861px) { .brand { font-size: 2rem; } } /* no logo beside it, so the name carries the corner by itself */
 .brand:hover, .brand:focus-visible { transform: scale(1.03); }
 .brand:active { transform: scale(1.01); }
 .site-nav ul { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
 .site-nav a {
     position: relative; display: block; padding: .35rem .8rem; text-decoration: none; line-height: 1.4;
-    font-size: 1rem; font-weight: 500; color: var(--muted);
+    font-size: 1.06rem; font-weight: 500; color: var(--muted);
     transition: color .2s;
 }
 .site-nav a::after {
@@ -749,7 +750,7 @@ html[data-theme="dark"] .tk-data .chips li { background: rgba(80, 200, 140, .18)
 
 /* phones: home content sits higher, larger headings */
 @media (max-width: 760px) {
-    .hero { padding-top: .35rem; }
+    .hero { padding-top: .6rem; }
     .hero h1 { font-size: clamp(2.2rem, 9.4vw, 2.7rem); }
     .bio h1 { font-size: clamp(2.2rem, 9.4vw, 2.7rem); }
 }
@@ -757,13 +758,13 @@ html[data-theme="dark"] .tk-data .chips li { background: rgba(80, 200, 140, .18)
 /* home, wide desktop only: larger hero text and photo (narrower windows keep the original sizes so the text never towers over the photo) */
 @media (min-width: 1240px) {
     .hero { grid-template-columns: 1.12fr .88fr; }
-    .hero h1 { font-size: calc(var(--h1) * 1.1); }
-    .hero .lede { font-size: 1.28rem; max-width: 44rem; }
-    .hero-photo { max-width: 29rem; }
+    .hero h1 { font-size: calc(var(--h1) * 1.06); }
+    .hero .lede { font-size: 1.24rem; max-width: 42.5rem; }
+    .hero-photo { max-width: 28rem; }
 }
 
-/* home, desktop: nudge the hero closer to the nav bar */
-@media (min-width: 861px) { .hero { padding-top: calc(var(--top) - .15rem); } }
+/* home, desktop: room between the nav bar and the hero */
+@media (min-width: 861px) { .hero { padding-top: calc(var(--top) + .15rem); } }
 
 /* academics: degrees on top, coursework as a full-width list with course names */
 .edu { grid-template-columns: 1fr; }
