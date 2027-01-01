@@ -269,7 +269,7 @@ function followFade(ms) {
         const float = document.querySelector(".theme-toggle"), foot = document.querySelector(".site-footer");
         if (float && foot && "IntersectionObserver" in window) new IntersectionObserver((en) => float.classList.toggle("docked", en[en.length - 1].isIntersecting)).observe(foot);
         const root = document.documentElement;
-        let fadeTimer;
+        let fadeTimer, lastSwitch;
         const sync = () => {
             const dark = root.getAttribute("data-theme") === "dark";
             btns.forEach((b) => {
@@ -292,7 +292,8 @@ function followFade(ms) {
             if (!calm && !live && document.startViewTransition) {
                 root.classList.add("theme-vt");
                 const vt = document.startViewTransition(swap);
-                vt.finished.finally(() => root.classList.remove("theme-vt"));
+                lastSwitch = vt;
+                vt.finished.finally(() => { if (lastSwitch === vt) root.classList.remove("theme-vt"); }); // a quick second click keeps it on
             } else if (!calm) {
                 root.classList.add("theme-switching");
                 void root.offsetWidth; // start from the old colours

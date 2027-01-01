@@ -532,6 +532,9 @@ html.theme-switching, html.theme-switching *, html.theme-switching *::before, ht
 
 /* switching light/dark on larger screens: a slow whole-page crossfade */
 html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation-duration: .5s; animation-timing-function: ease-in-out; }
+/* the navbar and the round button fade as part of that one picture (cut out on their own they ran ahead of the page), and nothing fades a second time underneath */
+html.theme-vt :is(.site-header, .theme-toggle) { view-transition-name: none !important; }
+html.theme-vt *, html.theme-vt *::before, html.theme-vt *::after { transition: none !important; }
 
 /* phones and tablets: Safari colours the strip above the navbar from the navbar's own background, so it needs a real one at all times,
    or the strip keeps the old theme's colour until you scroll. The glow starts below the navbar so no edge shows. */
