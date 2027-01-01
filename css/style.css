@@ -592,7 +592,7 @@ html[data-theme="dark"] .story p strong, html[data-theme="dark"] .what p strong 
 .contact-card svg { grid-area: icon; width: 3rem; height: 3rem; padding: .8rem; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; border-radius: 50%; background: var(--blue); }
 .contact-card:nth-child(even) svg { stroke: #0b1424; background: var(--gold); }
 .contact-card small { grid-area: label; align-self: end; font-size: .85rem; line-height: 1.2; color: var(--muted); }
-.contact-card span { grid-area: value; align-self: start; font-size: clamp(.8rem, 1.5vw, 1.02rem); font-weight: 500; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
+.contact-card span { grid-area: value; align-self: start; font-size: clamp(.9rem, 4.2vw, 1.02rem); font-weight: 500; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
 
 .form-card { scroll-margin-top: 1.5rem; }
 .form-card {
@@ -603,7 +603,7 @@ html[data-theme="dark"] .story p strong, html[data-theme="dark"] .what p strong 
 .form-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4.25rem; z-index: -1; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -30 1440 190' preserveAspectRatio='none' fill='none' stroke-linecap='round'><path d='M-20 120 C 260 20, 480 170, 760 80 S 1160 10, 1460 70' stroke='%23003262' stroke-opacity='0.26' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='M-20 100 C 240 10, 460 150, 740 60 S 1140 -10, 1460 50' stroke='%23003262' stroke-opacity='0.17' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='M-20 80 C 220 0, 440 130, 720 40 S 1120 -30, 1460 30' stroke='%23003262' stroke-opacity='0.11' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='M-20 140 C 280 40, 500 190, 780 100 S 1180 30, 1460 90' stroke='%23fdb515' stroke-opacity='0.85' stroke-width='2' vector-effect='non-scaling-stroke'/></svg>") center / 100% 100% no-repeat; }
 .site-form { display: grid; gap: 1.25rem; }
 .form-heading { margin: 0 0 -.25rem; font-size: 1.5rem; }
-.form-hint { margin: -.75rem 0 0; font-size: .95rem; color: var(--muted); }
+.form-hint { margin: -.75rem 0 0; font-size: clamp(.95rem, 4.6vw, 1.05rem); color: var(--muted); }
 .field { display: grid; gap: .45rem; }
 .field label { font-size: .95rem; font-weight: 500; color: var(--ink); }
 .field .req { color: #c0392b; }
@@ -643,7 +643,16 @@ html[data-theme="dark"] .contact-card:hover { box-shadow: 0 10px 22px -12px rgba
 html[data-theme="dark"] .contact-card:nth-child(even):hover { border-color: var(--gold); }
 html[data-theme="dark"] .field.has-error input, html[data-theme="dark"] .field.has-error textarea, html[data-theme="dark"] .field [aria-invalid="true"] { border-color: #e66a5c; }
 html[data-theme="dark"] .form-status.is-error, html[data-theme="dark"] .field .req { color: #e66a5c; }
-@media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } .form-foot { justify-items: stretch; } .site-form .btn { justify-content: center; } }
+/* wide screens: title and cards share the left column, and the form starts level with the title on the right */
+@media (min-width: 861px) {
+    .contact-page { display: grid; padding-inline: max((100% - var(--wrap)) / 2, clamp(1.35rem, 4.5vw, 4rem) + env(safe-area-inset-left)) max((100% - var(--wrap)) / 2, clamp(1.35rem, 4.5vw, 4rem) + env(safe-area-inset-right)); grid-template: "head form" auto "side form" 1fr / minmax(0, 1fr) minmax(0, 1.45fr); column-gap: clamp(2rem, 5vw, 4.5rem); padding-top: var(--top); }
+    .contact-page .page-head { grid-area: head; width: auto; margin: 0; padding: 0; }
+    .contact { display: contents; }
+    .contact-side { grid-area: side; padding-top: .5rem; }
+    .contact-page .form-card { grid-area: form; }
+    .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 0; }
+}
+@media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } .contact-card span { font-size: clamp(.9rem, 3.9vw, .95rem); } .form-foot { justify-items: stretch; } .site-form .btn { justify-content: center; } }
 
 /* ----------------------------------------------------------- about page: biography */
 .bio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: clamp(2.5rem, 6vw, 5rem); row-gap: 0; align-items: start; padding-block: calc(var(--top) + .5rem) 0; }

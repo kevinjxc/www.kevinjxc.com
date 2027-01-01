@@ -97,7 +97,7 @@ function followFade(ms) {
     // Scroll reveal: every piece (heading, timeline step, card) fades in as it arrives, wherever it sits in a tall section
     const waiting = new Set(document.querySelectorAll(".reveal"));
     if ("IntersectionObserver" in window) {
-        let io, last = 0, speed = 0, y = window.scrollY, at = 0;
+        let io, opening = false, last = 0, speed = 0, y = window.scrollY, at = 0;
         window.addEventListener("scroll", () => { // px per millisecond
             const now = performance.now(), to = window.scrollY;
             speed = Math.abs(to - y) / Math.min(Math.max(now - at, 8), 50); y = to; at = now;
@@ -108,7 +108,7 @@ function followFade(ms) {
             // pieces that arrive together follow one another, top to bottom, then left to right. Pieces already scrolled past don't hold up the rest
             // The faster the scroll, the shorter the fade; at a flick, pieces are simply there, so the page never lags behind
             const now = performance.now(), calm = now - at > 120 ? 1 : Math.min(1, Math.max(0, (3 - speed) / 1.8));
-            if (calm < .15 || en.boundingClientRect.bottom < 0) { el.classList.remove("reveal"); return; }
+            if (opening || calm < .15 || en.boundingClientRect.bottom < 0) { el.classList.remove("reveal"); return; }
             last = Math.min(Math.max(now, last + 40 * calm), now + 160 * calm);
             el.style.transitionDelay = Math.round(last - now) + "ms";
             el.style.transitionDuration = `${.4 * calm}s, ${.55 * calm}s`;
@@ -120,10 +120,13 @@ function followFade(ms) {
             });
         });
         // "line" is how far up from the bottom of the screen (in %) a piece must come. Anything above the screen counts as arrived
-        const watch = (line) => { if (io) io.disconnect(); io = new IntersectionObserver(show, { rootMargin: `100000px 0px -${line}% 0px` }); waiting.forEach((el) => io.observe(el)); };
+        const watch = (line) => { if (io) io.disconnect(); io = new IntersectionObserver(show, { rootMargin: `100000px 0px ${-line}% 0px` }); waiting.forEach((el) => io.observe(el)); };
         const page = document.documentElement, atTop = window.scrollY < 5 && page.scrollHeight > window.innerHeight + 100;
-        watch(atTop ? 30 : 6); // on arrival, pieces peeking in at the bottom wait for the first scroll, so their fade is seen
-        if (atTop) window.addEventListener("scroll", () => watch(6), { once: true, passive: true });
+        // Home: pieces peeking in under the hero wait for the first scroll, so their fade is seen. Every other page: whatever is on screen as it opens is simply there
+        const hero = document.querySelector(".hero");
+        opening = atTop && !hero;
+        watch(!atTop ? 6 : hero ? 30 : -5);
+        if (atTop) window.addEventListener("scroll", () => { opening = false; watch(6); }, { once: true, passive: true });
     } else {
         waiting.forEach((el) => el.classList.add("in"));
     }
