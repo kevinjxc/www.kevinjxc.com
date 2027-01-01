@@ -14,6 +14,12 @@ function paintBrowserChrome() {
 }
 paintBrowserChrome();
 
+// Smooth scrolling and the navbar's fade start only after the browser has put a refreshed page back where it was (see html.settled in style.css)
+window.addEventListener("load", () => setTimeout(() => document.documentElement.classList.add("settled"), 150));
+window.addEventListener("pagehide", () => {
+    try { const key = "scrolled:" + location.pathname; if (window.scrollY > 8) sessionStorage.setItem(key, "1"); else sessionStorage.removeItem(key); } catch (e) {}
+});
+
 // Colour of the stretched area when the page is pulled past an end: page colour in the top half, footer colour in the bottom half.
 // (Safari fills that area with one flat colour taken from html/body, so it is switched as you scroll. Set on just those two: a variable here would restyle the whole page.)
 (function () {

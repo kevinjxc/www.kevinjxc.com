@@ -48,7 +48,8 @@ html[data-theme="dark"] {
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; overflow-x: clip; background-color: var(--bg); }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; overflow-x: clip; background-color: var(--bg); }
+html.settled { scroll-behavior: smooth; } /* added by script.js once the page is in place, so a refresh lands right where you were */
 
 body {
     margin: 0;
@@ -119,6 +120,13 @@ p { margin: 0 0 1.25rem; }
     background: var(--bg);
     border-color: var(--line);
 }
+/* a refresh part-way down: the navbar is solid from the first frame (starts-scrolled is set in each page's <head>) and never fades in */
+html:not(.settled) .site-header, html:not(.settled) .site-header::before { transition: none; }
+html.starts-scrolled:not(.settled) .site-header { background-color: var(--bg); border-color: var(--line); }
+/* Safari on Mac copies the colour of whatever is pinned at the top into its own bar, and after the first click or scroll it never
+   looks again, so that colour got stuck on a light/dark switch. It copies nothing from a see-through filter, so the navbar has one that changes
+   nothing: Safari's bar then uses the page's own colour, solid and always the current one. */
+@supports (font: -apple-system-body) and (not (-webkit-touch-callout: none)) { .site-header { -webkit-backdrop-filter: opacity(1); backdrop-filter: opacity(1); } }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 4.75rem; }
 
 .brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; font-family: var(--display); font-size: 1.85rem; font-weight: 500; letter-spacing: -0.015em; color: var(--blue); }
@@ -532,7 +540,7 @@ html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(roo
     /* what you see of the navbar is this layer. Safari's strip copies the navbar's own colour, hidden behind it, and always shows it one frame
        late, so during a light/dark switch that hidden colour runs one frame ahead and the two change together (from upstreamprogram.org) */
     .site-header::before { content: ""; position: absolute; inset: 0 0 -1px; z-index: -1; background-color: var(--bg); border-bottom: 1px solid transparent; pointer-events: none; transition: border-color .25s; }
-    .site-header.scrolled::before { border-bottom-color: var(--line); }
+    .site-header.scrolled::before, html.starts-scrolled:not(.settled) .site-header::before { border-bottom-color: var(--line); }
     /* nothing here is pinned to the screen except the navbar and the small round button (same as upstreamprogram.org): the glows are painted
        on the page itself, one gold and one blue every 90rem, and the contour lines stay on the first screen */
     .backdrop {
