@@ -70,13 +70,18 @@ img { max-width: 100%; height: auto; display: block; }
    nothing of them can ever show past the footer. Keep them ::before/::after: with a real sticky element here, Safari stops drawing the page
    at its search bar and leaves a flat strip behind it. */
 body { position: relative; }
+/* the glows and the highlighter are gradients, which Safari cannot fade (they snap), so the colours inside them are the part that fades */
+@property --glow-gold { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --glow-sky { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --mark-ink { syntax: "<color>"; inherits: false; initial-value: transparent; }
+.backdrop, .backdrop::after { --glow-gold: color-mix(in srgb, var(--gold) 20%, transparent); --glow-sky: color-mix(in srgb, var(--sky) 85%, transparent); }
 .backdrop { position: absolute; inset: 0 0 4rem; z-index: 0; background-color: var(--bg); display: grid; overflow: hidden; overflow: clip; pointer-events: none; }
 .backdrop::before, .backdrop::after { grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: 100vh; }
 .backdrop::after {
     content: "";
     background-image:
-        radial-gradient(52rem 36rem at 92% -8%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
-        radial-gradient(46rem 40rem at -8% 55%, color-mix(in srgb, var(--sky) 85%, transparent), transparent 70%);
+        radial-gradient(52rem 36rem at 92% -8%, var(--glow-gold), transparent 70%),
+        radial-gradient(46rem 40rem at -8% 55%, var(--glow-sky), transparent 70%);
     background-repeat: no-repeat;
     /* fades to the plain page colour at the very top, so the area revealed above the page when pulled down matches it exactly */
     -webkit-mask-image: var(--melt, linear-gradient(to bottom, transparent 0, #000 7rem));
@@ -528,6 +533,14 @@ html, body { overscroll-behavior-y: auto; }
 html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
     transition: background-color .45s ease-in-out, background-image .45s ease-in-out, color .45s ease-in-out, border-color .45s ease-in-out, fill .45s ease-in-out, stroke .45s ease-in-out, box-shadow .45s ease-in-out !important;
 }
+/* text with its parent's colour follows the parent: with a fade of its own it starts over every frame, stays in the old colour and snaps at the end
+   (script.js marks it). Same for the parts of the sun and moon and the lines of the menu button. */
+html.theme-switching .shares-colour { color: inherit !important; transition-property: background-color, background-image, border-color, fill, stroke, box-shadow !important; }
+html.theme-switching :is(.theme-toggle, .theme-dock) svg *, html.theme-switching .menu-btn .lines, html.theme-switching .menu-btn .lines::before, html.theme-switching .menu-btn .lines::after { transition: none !important; }
+html.theme-switching .backdrop, html.theme-switching .backdrop::after { transition: background-color .45s ease-in-out, --glow-gold .45s ease-in-out, --glow-sky .45s ease-in-out !important; }
+html.theme-switching mark { transition: color .45s ease-in-out, --mark-ink .45s ease-in-out !important; }
+html.theme-switching mark.shares-colour { transition: --mark-ink .45s ease-in-out !important; }
+html.theme-measure, html.theme-measure *, html.theme-measure *::before, html.theme-measure *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { html.theme-switching, html.theme-switching * { transition: none !important; } }
 
 /* switching light/dark on larger screens: a slow whole-page crossfade */
@@ -547,10 +560,11 @@ html.theme-vt *, html.theme-vt *::before, html.theme-vt *::after { transition: n
     /* nothing here is pinned to the screen except the navbar and the small round button (same as upstreamprogram.org): the glows are painted
        on the page itself, one gold and one blue every 90rem, and the contour lines stay on the first screen */
     .backdrop {
+        --glow-gold: color-mix(in srgb, var(--gold) 11%, transparent);
         --melt: linear-gradient(to bottom, transparent 5.6rem, #000 13rem, #000 calc(100% - 13rem), transparent);
         background-image:
-            radial-gradient(44rem 28rem at 92% 25rem, color-mix(in srgb, var(--gold) 11%, transparent), transparent 70%),
-            radial-gradient(46rem 34rem at -8% 63rem, color-mix(in srgb, var(--sky) 85%, transparent), transparent 70%);
+            radial-gradient(44rem 28rem at 92% 25rem, var(--glow-gold), transparent 70%),
+            radial-gradient(46rem 34rem at -8% 63rem, var(--glow-sky), transparent 70%);
         background-size: 100% 90rem; background-repeat: repeat-y;
     }
     .backdrop::before { position: relative; }
@@ -838,7 +852,7 @@ html[data-theme="dark"] .tk-data .chips li { background: rgba(80, 200, 140, .18)
 /* academics: the highlighter. <mark> is drawn on, left to right, when it scrolls into view (script.js adds .lit) */
 :root { --marker: #ffd875; }
 html[data-theme="dark"] { --marker: rgba(253, 181, 21, .34); }
-mark { color: inherit; background: linear-gradient(var(--marker), var(--marker)) 0 58% / 100% 80% no-repeat; padding: 0 .12em; margin: 0 -.03em; border-radius: .22em .1em .26em .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark { --mark-ink: var(--marker); color: inherit; background: linear-gradient(var(--mark-ink), var(--mark-ink)) 0 58% / 100% 80% no-repeat; padding: 0 .12em; margin: 0 -.03em; border-radius: .22em .1em .26em .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .bio-version mark { color: var(--blue); font-weight: 600; }
 .hero h1 em { display: inline-block; }
 html[data-theme="dark"] .bio-version mark { color: #fff; }
