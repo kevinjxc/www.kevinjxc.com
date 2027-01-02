@@ -110,8 +110,6 @@ p { margin: 0 0 1.25rem; }
 
 .wrap { width: min(var(--wrap), 100% - 2 * clamp(1.35rem, 4.5vw, 4rem) - env(safe-area-inset-left) - env(safe-area-inset-right)); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip { position: absolute; left: 1rem; top: -4rem; z-index: 200; background: var(--blue); color: var(--bg); padding: .6rem 1rem; border-radius: .5rem; }
-.skip:focus { top: 1rem; }
 
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: .35rem; }
 
